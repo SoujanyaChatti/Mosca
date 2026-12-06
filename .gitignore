@@ -11,3 +11,5 @@ store/*.lock
 .env.local
 store/*.session.rl
 store/*.auth-token
+video/node_modules/
+video/out/

@@ -1,0 +1,15 @@
+{
+  "name": "mosca-video",
+  "private": true,
+  "description": "Renders Mosca's 2-minute demo video from scenes.html (headless Chrome + ffmpeg). Not part of the product.",
+  "type": "module",
+  "scripts": {
+    "plan": "node render.mjs plan",
+    "stills": "node render.mjs stills",
+    "render": "node render.mjs render"
+  },
+  "dependencies": {
+    "ffmpeg-static": "5.3.0",
+    "puppeteer-core": "26.0.0"
+  }
+}

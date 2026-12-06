@@ -82,6 +82,7 @@ make serve               # Relate's own Bolt/HTTP server on the store (read-only
 | `queries/` | Every Cypher query the product runs. |
 | `results/` | `demo_output.txt`, `experiment.json`, `handshakes.json`, `figures/`. |
 | `explorer/` | `index.html` (generated, committed snapshot) and `template.html` (its source). |
+| `video/` | The 2-minute demo video as code: `scenes.html` (animation), `narration.json` (script), `render.mjs` (headless Chrome + ffmpeg). Every figure comes from `data.js`, exported from the store; `tests/test_video.py` checks the spoken numbers against it. `make video` (Node 18+, Chrome) → `video/out/mosca-demo.mp4`. |
 
 ### See it: the explorer
 ![Mosca explorer: the headline finding, key figures, and Mosca's inequality drawn per data asset against z = 2033](docs/img/explorer.png)
@@ -245,6 +246,7 @@ connection or neither" and "done only if the handshake is PQ" atomic for many ag
 | OpenTelemetry Demo (vendored subset, pinned commit) | Apache-2.0 |
 | cbomkit-theia (used as a tool; outputs committed) | Apache-2.0 |
 | relate-db, mcp, typer, PyYAML, matplotlib, pytest (dependencies) | see each package |
+| puppeteer-core, ffmpeg-static (video rendering only, `video/package.json`; not used by the product) | Apache-2.0 / GPL-3.0-or-later |
 
 ## AI use disclosure
 Claude Code (Anthropic) wrote most of the code, queries, tests and docs in this repo under
@@ -252,6 +254,11 @@ human direction; Claude was used for planning. Capability facts were checked by 
 official sources, not taken from model memory. **No LLM is in the product's core path:**
 `make demo`, the tests, the experiment agents (rule-based) and the MCP server run without any
 model or API key.
+
+The demo video was also made with Claude Code: it wrote the animation code (`video/scenes.html`),
+the narration and the renderer under human direction; the voice-over is the macOS `say` voice
+"Daniel". No generative video, image or music model was used; every frame is drawn by our own
+code from numbers in `store/mosca.rl` and `results/`.
 
 ## Limitations
 - The PQC analysis is a **scenario** (TLS 1.3 everywhere via each runtime's stack); the demo

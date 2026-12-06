@@ -6,7 +6,7 @@ PY     := $(VENV)/bin/python
 RUN    := PYTHONPATH=src $(PY)
 STORE  := store/mosca.rl
 
-.PHONY: help demo test experiment verify-handshake mcp rebuild figures explorer serve clean-venv
+.PHONY: help demo test experiment verify-handshake mcp rebuild figures explorer serve video clean-venv
 
 help:
 	@echo "make demo | test | explorer | serve | experiment | verify-handshake | mcp | rebuild"
@@ -34,6 +34,10 @@ figures: $(VENV)/.ok         ## redraw figures from results/experiment.json
 
 explorer: $(VENV)/.ok        ## graph + Q1–Q4 -> explorer/index.html (self-contained, offline)
 	@$(RUN) -m mosca.cli explorer --store $(STORE)
+
+video: $(VENV)/.ok           ## 2-min demo video -> video/out/mosca-demo.mp4 (needs Node 18+, Chrome; voice: macOS `say`)
+	@$(RUN) video/build_data.py
+	@cd video && npm ci --silent && node render.mjs plan && node render.mjs render
 
 RELATE ?= $(shell command -v relate 2>/dev/null || echo $(HOME)/.local/bin/relate)
 serve:                       ## official Relate CLI: Bolt :7687 + HTTP :7474 on the store, read-only, loopback only

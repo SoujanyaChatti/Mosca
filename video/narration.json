@@ -1,0 +1,123 @@
+{
+ "voice": "Daniel",
+ "rate": 186,
+ "note": "text = captions (what is said); speak = the same words spelled for the macOS voice. Every figure is read from video/data.js.",
+ "scenes": [
+  {
+   "id": "harvest",
+   "min": 9,
+   "text": "Somebody is recording your encrypted traffic today. When a quantum computer arrives, they read it. Harvest now, decrypt later.",
+   "speak": "Somebody is recording your encrypted traffic, today. When a quantum computer arrives, they read it. [[slnc 250]] Harvest now. Decrypt later.",
+   "cues": {
+    "quantum": "When a quantum",
+    "harvest": "Harvest now",
+    "decrypt": "Decrypt later"
+   }
+  },
+  {
+   "id": "inequality",
+   "min": 6,
+   "text": "Michele Mosca wrote the risk as one inequality: if data must stay secret x years, migration takes y, and a quantum computer arrives in z, then x plus y greater than z means you're already late. Everyone guesses y. Mosca computes it from the graph.",
+   "speak": "Michele Mosca wrote the risk as one inequality. If data must stay secret x years, migration takes y, and a quantum computer arrives in z, [[slnc 100]] then x plus y, greater than z, means you're already late. [[slnc 200]] Everyone guesses y. Mosca computes it, from the graph.",
+   "cues": {
+    "ineq": "one inequality",
+    "x": "If data",
+    "y": "migration takes",
+    "z": "and a quantum",
+    "late": "then x plus",
+    "guess": "Everyone guesses",
+    "graph": "Mosca computes"
+   }
+  },
+  {
+   "id": "graph",
+   "min": 6,
+   "text": "We loaded a real system, the OpenTelemetry Demo, into one Relate file: 18 services, 24 connections, every TLS library and the post-quantum groups it really offers.",
+   "speak": "We loaded a real system, the Open Telemetry demo, into one Relate file. Eighteen services. Twenty-four connections. Every TLS library, and the post-quantum groups it really offers.",
+   "cues": {
+    "real": "We loaded",
+    "file": "into one Relate",
+    "svc": "Eighteen",
+    "conn": "Twenty-four",
+    "tls": "Every TLS",
+    "pq": "post-quantum groups"
+   }
+  },
+  {
+   "id": "handshake",
+   "min": 6,
+   "text": "Checkout runs Go, which offers hybrid ML-KEM by default. Kafka runs Java 25, which accepts none of it. The handshake still succeeds, on plain X25519, silently. 10 of 24 connections do this. 20 of 20 real OpenSSL handshakes confirm it.",
+   "speak": "Checkout runs Go, which offers hybrid M L kem by default. Kafka runs Java twenty-five, which accepts none of it. [[slnc 150]] The handshake still succeeds. On plain X 25519. Silently. [[slnc 200]] Ten of twenty-four connections do this. Twenty of twenty real Open S S L handshakes confirm it.",
+   "cues": {
+    "go": "Checkout runs",
+    "kafka": "Kafka runs",
+    "none": "accepts none",
+    "ok": "The handshake",
+    "x255": "On plain",
+    "silent": "Silently",
+    "ten": "Ten of",
+    "hs": "Twenty of twenty"
+   }
+  },
+  {
+   "id": "exposure",
+   "min": 6,
+   "text": "Which data is exposed first? Customer email and address: 10 years secret, plus 2 years of migration, the longest upgrade chain, computed in Cypher, minus 7 years to 2033. Five years at risk. Session IDs: safe.",
+   "speak": "Which data is exposed first? Customer email and address. Ten years secret, plus two years of migration, the longest upgrade chain, computed in Cypher, minus seven years to twenty thirty-three. [[slnc 100]] Five years at risk. [[slnc 150]] Session I Ds: safe.",
+   "cues": {
+    "q": "Which data",
+    "pii": "Customer email",
+    "x": "Ten years",
+    "y": "plus two",
+    "cypher": "computed in Cypher",
+    "z": "minus seven",
+    "risk": "Five years",
+    "safe": "Session"
+   }
+  },
+  {
+   "id": "counterfactual",
+   "min": 6,
+   "text": "What should you fix first? Counting connections picks the Envoy config: it removes zero. Mosca applies each upgrade in a Relate transaction, recomputes, and rolls back. Kafka plus fraud detection removes 3.25 years. The store never changes.",
+   "speak": "What should you fix first? Counting connections picks the Envoy config. [[slnc 100]] It removes zero. [[slnc 200]] Mosca applies each upgrade in a Relate transaction, recomputes, and rolls back. Kafka plus fraud detection removes three and a quarter years. [[slnc 100]] The store never changes.",
+   "cues": {
+    "q": "What should",
+    "degree": "Counting connections",
+    "zero": "It removes zero",
+    "tx": "Mosca applies",
+    "rec": "recomputes",
+    "rb": "rolls back",
+    "best": "Kafka plus",
+    "store": "The store"
+   }
+  },
+  {
+   "id": "agents",
+   "min": 6,
+   "text": "Agents ask the graph before touching crypto. Make checkout post-quantum only? HOLD: Kafka would break. Over 30 seeded runs, isolated agents file 2 false dones every run and break connections. With the graph and transactional claims: zero. Slower, and we report that too.",
+   "speak": "Agents ask the graph before touching crypto. Make checkout post-quantum only? [[slnc 100]] Hold. Kafka would break. [[slnc 200]] Over thirty seeded runs, isolated agents file two false dones, every run, and break connections. With the graph and transactional claims: zero. [[slnc 100]] Slower. And we report that, too.",
+   "cues": {
+    "ask": "Agents ask",
+    "prompt": "Make checkout",
+    "hold": "Hold.",
+    "runs": "Over thirty",
+    "A": "isolated agents",
+    "C": "With the graph",
+    "slow": "Slower"
+   }
+  },
+  {
+   "id": "close",
+   "min": 6,
+   "text": "Two migration waves, done before NIST's 2030 deadline. One Relate file. No API keys. make demo. This is Mosca.",
+   "speak": "Two migration waves, done before NIST's twenty thirty deadline. [[slnc 200]] One Relate file. No A P I keys. Make demo. [[slnc 250]] This is Mosca.",
+   "cues": {
+    "waves": "Two migration",
+    "file": "One Relate",
+    "keys": "No A P I",
+    "demo": "Make demo",
+    "mosca": "This is Mosca"
+   }
+  }
+ ]
+}

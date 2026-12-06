@@ -237,3 +237,20 @@ stayed byte-identical throughout:
   always passes a local-only `--auth neo4j:mosca-local` (loopback, read-only), which writes no file.
 - The CLI sends anonymous usage metrics by default; all verification ran with `DO_NOT_TRACK=1`,
   and the README and CI do the same. CI now installs the CLI and checks the README command.
+
+## 2026-12-06 — Demo video as code
+
+The 2-minute video is generated, not edited by hand: `video/scenes.html` draws every frame as a
+pure function of time from `video/data.js`, which `video/build_data.py` exports from the store
+(read-only) and `results/`, the same way the explorer is built. `render.mjs` voices
+`narration.json` with macOS `say`, times each scene to its measured clip (animation beats wait for
+cue phrases), captures one headless-Chrome screenshot per frame and encodes with ffmpeg. Why: the
+rules score Relate working as described, so the video shows the real numbers with their provenance
+tags, and it can be re-rendered in five minutes whenever the graph changes. `tests/test_video.py`
+keeps the committed data current and checks each spoken figure against it.
+New tooling, isolated: `video/package.json` pins `puppeteer-core` (drives the installed Chrome)
+and `ffmpeg-static`. They are not product dependencies; `make demo`/`make test` still need only
+Python. The user granted full permission for this work. Disclosed in the README's AI section:
+the voice is synthetic and the code was written by Claude Code; no generative media model was used.
+Caveat for the user: the rules want the video to be the entrant's own work, so the disclosure must
+go in the submission, and re-recording the narration in a team member's voice is the safer option.
