@@ -1,0 +1,11 @@
+# A/B/C experiment (PRD §7). Seeded and deterministic: same config -> identical results.
+seeds: 30
+agents: 4                     # K rule-based agents
+work_steps: [2, 5]            # each task takes 2-5 steps (claim -> work -> complete)
+max_steps: 40                 # step cap per trial
+vendor_release_step: 12       # the shared vendor_wait (Kafka image on JRE 27) lands at this step
+a_outage_revert_steps: 3      # A notices an outage it caused and reverts strict after this many steps
+b_top_k: 2                    # B picks at random among its top-k candidates (no claims)
+z_year: 2033                  # exposure is measured at this preset
+conditions: [A, B, C]
+p_strict_sweep: [0.0, 0.1, 0.3, 0.5]   # probability an agent sets PQ-only "to be safe" after finishing

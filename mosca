@@ -1,0 +1,6 @@
+#!/bin/sh
+# Mosca CLI wrapper: ./mosca exposure --z 2033 | fallback | best-upgrade | waves | explain <id> | ...
+# Run `make demo` once first (creates .venv with the pinned dependencies).
+DIR="$(cd "$(dirname "$0")" && pwd)"
+[ -x "$DIR/.venv/bin/python" ] || { echo "run 'make demo' first to create .venv" >&2; exit 1; }
+PYTHONPATH="$DIR/src" exec "$DIR/.venv/bin/python" -m mosca.cli "$@"

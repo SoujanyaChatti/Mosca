@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  readme-commands:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: make demo (the README's first command)
+        run: make demo
+      - name: make test
+        run: make test
+      - name: store opens read-only via the Python package
+        run: PYTHONPATH=src .venv/bin/python -c "import relate; c=relate.connect('store/mosca.rl', read_only=True); print(c.execute('MATCH (n) RETURN count(n) AS n').fetchall())"
+      - name: make verify-handshake (skips cleanly if OpenSSL < 3.5)
+        run: make verify-handshake
+      - name: experiment is reproducible (2 seeds, compare twice)
+        run: |
+          PYTHONPATH=src .venv/bin/python experiments/run.py --seeds 2 --out /tmp/r1 > /dev/null
+          PYTHONPATH=src .venv/bin/python experiments/run.py --seeds 2 --out /tmp/r2 > /dev/null
+          cmp /tmp/r1/experiment.json /tmp/r2/experiment.json

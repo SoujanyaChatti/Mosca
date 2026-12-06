@@ -1,0 +1,522 @@
+{
+ "agreement": "20/20",
+ "note": "OpenSSL emulates each side's measured group list; it is not each service's own stack.",
+ "openssl": "OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)",
+ "results": [
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519MLKEM768",
+    "X25519",
+    "secp256r1",
+    "X448",
+    "secp384r1",
+    "secp521r1",
+    "ffdhe2048",
+    "ffdhe3072"
+   ],
+   "connection": "accounting->astronomy-db",
+   "model_group": "X25519",
+   "model_state": "classical",
+   "openssl_line": "Peer Temp Key: X25519, 253 bits",
+   "real_group": "X25519",
+   "real_state": "classical",
+   "server_groups": [
+    "X25519",
+    "secp256r1"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "client pq_strict",
+   "client_groups": [
+    "X25519MLKEM768"
+   ],
+   "connection": "accounting->astronomy-db",
+   "model_group": null,
+   "model_state": "broken",
+   "openssl_line": "Negotiated TLS1.3 group NID: 0",
+   "real_group": null,
+   "real_state": "broken",
+   "server_groups": [
+    "X25519",
+    "secp256r1"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519MLKEM768",
+    "X25519",
+    "secp256r1",
+    "X448",
+    "secp384r1",
+    "secp521r1",
+    "ffdhe2048",
+    "ffdhe3072"
+   ],
+   "connection": "accounting->kafka",
+   "model_group": "X25519",
+   "model_state": "classical",
+   "openssl_line": "Peer Temp Key: X25519, 253 bits",
+   "real_group": "X25519",
+   "real_state": "classical",
+   "server_groups": [
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "X448",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "client pq_strict",
+   "client_groups": [
+    "X25519MLKEM768"
+   ],
+   "connection": "accounting->kafka",
+   "model_group": null,
+   "model_state": "broken",
+   "openssl_line": "Negotiated TLS1.3 group NID: 0",
+   "real_group": null,
+   "real_state": "broken",
+   "server_groups": [
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "X448",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519MLKEM768",
+    "SecP256r1MLKEM768",
+    "SecP384r1MLKEM1024",
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1"
+   ],
+   "connection": "checkout->kafka",
+   "model_group": "X25519",
+   "model_state": "classical",
+   "openssl_line": "Peer Temp Key: X25519, 253 bits",
+   "real_group": "X25519",
+   "real_state": "classical",
+   "server_groups": [
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "X448",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "client pq_strict",
+   "client_groups": [
+    "X25519MLKEM768",
+    "SecP256r1MLKEM768",
+    "SecP384r1MLKEM1024"
+   ],
+   "connection": "checkout->kafka",
+   "model_group": null,
+   "model_state": "broken",
+   "openssl_line": "Negotiated TLS1.3 group NID: 0",
+   "real_group": null,
+   "real_state": "broken",
+   "server_groups": [
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "X448",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "X448",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ],
+   "connection": "fraud-detection->kafka",
+   "model_group": "X25519",
+   "model_state": "classical",
+   "openssl_line": "Peer Temp Key: X25519, 253 bits",
+   "real_group": "X25519",
+   "real_state": "classical",
+   "server_groups": [
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "X448",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519MLKEM768",
+    "X25519",
+    "secp256r1",
+    "X448",
+    "secp384r1",
+    "secp521r1",
+    "ffdhe2048",
+    "ffdhe3072"
+   ],
+   "connection": "frontend->ad",
+   "model_group": "X25519",
+   "model_state": "classical",
+   "openssl_line": "Peer Temp Key: X25519, 253 bits",
+   "real_group": "X25519",
+   "real_state": "classical",
+   "server_groups": [
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "X448",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "client pq_strict",
+   "client_groups": [
+    "X25519MLKEM768"
+   ],
+   "connection": "frontend->ad",
+   "model_group": null,
+   "model_state": "broken",
+   "openssl_line": "Negotiated TLS1.3 group NID: 0",
+   "real_group": null,
+   "real_state": "broken",
+   "server_groups": [
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "X448",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519MLKEM768",
+    "X25519",
+    "secp256r1",
+    "X448",
+    "secp384r1",
+    "secp521r1",
+    "ffdhe2048",
+    "ffdhe3072"
+   ],
+   "connection": "frontend->recommendation",
+   "model_group": "X25519",
+   "model_state": "classical",
+   "openssl_line": "Peer Temp Key: X25519, 253 bits",
+   "real_group": "X25519",
+   "real_state": "classical",
+   "server_groups": [
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "X448",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "client pq_strict",
+   "client_groups": [
+    "X25519MLKEM768"
+   ],
+   "connection": "frontend->recommendation",
+   "model_group": null,
+   "model_state": "broken",
+   "openssl_line": "Negotiated TLS1.3 group NID: 0",
+   "real_group": null,
+   "real_state": "broken",
+   "server_groups": [
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "X448",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519",
+    "secp256r1"
+   ],
+   "connection": "frontend-proxy->frontend",
+   "model_group": "X25519",
+   "model_state": "classical",
+   "openssl_line": "Peer Temp Key: X25519, 253 bits",
+   "real_group": "X25519",
+   "real_state": "classical",
+   "server_groups": [
+    "X25519MLKEM768",
+    "X25519",
+    "secp256r1",
+    "X448",
+    "secp384r1",
+    "secp521r1",
+    "ffdhe2048",
+    "ffdhe3072"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519",
+    "secp256r1"
+   ],
+   "connection": "frontend-proxy->load-generator",
+   "model_group": "X25519",
+   "model_state": "classical",
+   "openssl_line": "Peer Temp Key: X25519, 253 bits",
+   "real_group": "X25519",
+   "real_state": "classical",
+   "server_groups": [
+    "X25519",
+    "secp256r1",
+    "X448",
+    "secp521r1",
+    "secp384r1",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519",
+    "secp256r1",
+    "X448",
+    "secp521r1",
+    "secp384r1",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ],
+   "connection": "load-generator->frontend-proxy",
+   "model_group": "X25519",
+   "model_state": "classical",
+   "openssl_line": "Peer Temp Key: X25519, 253 bits",
+   "real_group": "X25519",
+   "real_state": "classical",
+   "server_groups": [
+    "X25519",
+    "secp256r1"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519MLKEM768",
+    "SecP256r1MLKEM768",
+    "SecP384r1MLKEM1024",
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1"
+   ],
+   "connection": "product-catalog->astronomy-db",
+   "model_group": "X25519",
+   "model_state": "classical",
+   "openssl_line": "Peer Temp Key: X25519, 253 bits",
+   "real_group": "X25519",
+   "real_state": "classical",
+   "server_groups": [
+    "X25519",
+    "secp256r1"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "client pq_strict",
+   "client_groups": [
+    "X25519MLKEM768",
+    "SecP256r1MLKEM768",
+    "SecP384r1MLKEM1024"
+   ],
+   "connection": "product-catalog->astronomy-db",
+   "model_group": null,
+   "model_state": "broken",
+   "openssl_line": "Negotiated TLS1.3 group NID: 0",
+   "real_group": null,
+   "real_state": "broken",
+   "server_groups": [
+    "X25519",
+    "secp256r1"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1",
+    "X448",
+    "ffdhe2048",
+    "ffdhe3072",
+    "ffdhe4096"
+   ],
+   "connection": "recommendation->product-catalog",
+   "model_group": "X25519",
+   "model_state": "classical",
+   "openssl_line": "Peer Temp Key: X25519, 253 bits",
+   "real_group": "X25519",
+   "real_state": "classical",
+   "server_groups": [
+    "X25519MLKEM768",
+    "SecP256r1MLKEM768",
+    "SecP384r1MLKEM1024",
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519MLKEM768",
+    "X25519",
+    "secp256r1",
+    "X448",
+    "secp384r1",
+    "secp521r1",
+    "ffdhe2048",
+    "ffdhe3072"
+   ],
+   "connection": "cart->valkey-cart",
+   "model_group": "X25519MLKEM768",
+   "model_state": "pq",
+   "openssl_line": "Negotiated TLS1.3 group: X25519MLKEM768",
+   "real_group": "X25519MLKEM768",
+   "real_state": "pq",
+   "server_groups": [
+    "X25519MLKEM768",
+    "X25519",
+    "secp256r1",
+    "X448",
+    "secp384r1",
+    "secp521r1",
+    "ffdhe2048",
+    "ffdhe3072"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519MLKEM768",
+    "SecP256r1MLKEM768",
+    "SecP384r1MLKEM1024",
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1"
+   ],
+   "connection": "checkout->cart",
+   "model_group": "X25519MLKEM768",
+   "model_state": "pq",
+   "openssl_line": "Negotiated TLS1.3 group: X25519MLKEM768",
+   "real_group": "X25519MLKEM768",
+   "real_state": "pq",
+   "server_groups": [
+    "X25519MLKEM768",
+    "X25519",
+    "secp256r1",
+    "X448",
+    "secp384r1",
+    "secp521r1",
+    "ffdhe2048",
+    "ffdhe3072"
+   ]
+  },
+  {
+   "agrees_with_model": true,
+   "case": "as modelled",
+   "client_groups": [
+    "X25519MLKEM768",
+    "SecP256r1MLKEM768",
+    "SecP384r1MLKEM1024",
+    "X25519",
+    "secp256r1",
+    "secp384r1",
+    "secp521r1"
+   ],
+   "connection": "checkout->currency",
+   "model_group": "X25519MLKEM768",
+   "model_state": "pq",
+   "openssl_line": "Negotiated TLS1.3 group: X25519MLKEM768",
+   "real_group": "X25519MLKEM768",
+   "real_state": "pq",
+   "server_groups": [
+    "X25519MLKEM768",
+    "X25519",
+    "secp256r1",
+    "X448",
+    "secp384r1",
+    "secp521r1",
+    "ffdhe2048",
+    "ffdhe3072"
+   ]
+  }
+ ]
+}

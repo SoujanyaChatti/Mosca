@@ -1,0 +1,84 @@
+# Scenario parameters. Everything in this file is prov: assumed. Edit freely, then `make rebuild`.
+
+base_year: 2026
+
+# z = years until a cryptographically relevant quantum computer (CRQC) = z_year - base_year.
+# A user parameter. NOT the same thing as NIST deadlines (see pqc_support.yaml: nist).
+z_presets: [2030, 2033, 2035]
+z_default: 2033
+
+# x = years each data asset must stay secret. Flows cite the proto field / entity that carries it.
+data_assets:
+  - name: customer-pii
+    description: Customer email and shipping address
+    x_years: 10
+    rationale: Identity data stays sensitive for a decade or more (no fixed expiry).
+    flows:
+      - {conn: load-generator->frontend-proxy, hop: 1, prov: assumed, source: "browser posts the checkout form (frontend API forwards PlaceOrderRequest)"}
+      - {conn: frontend-proxy->frontend, hop: 2, prov: assumed, source: "Envoy forwards the browser request to frontend"}
+      - {conn: frontend->checkout, hop: 3, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:232 PlaceOrderRequest.address, :233 email"}
+      - {conn: frontend->shipping, hop: 3, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:113 GetQuoteRequest.address"}
+      - {conn: checkout->email, hop: 4, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:217 SendOrderConfirmationRequest.email"}
+      - {conn: checkout->shipping, hop: 4, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:122 ShipOrderRequest.address"}
+      - {conn: checkout->kafka, hop: 4, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:212 OrderResult.shipping_address"}
+      - {conn: accounting->kafka, hop: 5, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:212 OrderResult consumed by accounting"}
+      - {conn: fraud-detection->kafka, hop: 5, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:212 OrderResult consumed by fraud-detection"}
+      - {conn: accounting->astronomy-db, hop: 6, prov: measured, source: "data/raw/otel-demo/src/accounting/Entities.cs:22 ShippingEntity.StreetAddress"}
+
+  - name: order-records
+    description: Orders, amounts and line items (financial records)
+    x_years: 7
+    rationale: Typical financial-record retention period.
+    flows:
+      - {conn: frontend->checkout, hop: 3, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:228 PlaceOrderRequest"}
+      - {conn: checkout->payment, hop: 4, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:189 ChargeRequest.amount"}
+      - {conn: checkout->kafka, hop: 4, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:208 OrderResult"}
+      - {conn: accounting->kafka, hop: 5, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:208 OrderResult"}
+      - {conn: fraud-detection->kafka, hop: 5, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:208 OrderResult"}
+      - {conn: accounting->astronomy-db, hop: 6, prov: measured, source: "data/raw/otel-demo/src/accounting/Entities.cs:54 OrderEntity"}
+
+  - name: payment-card
+    description: Card number, CVV and expiry
+    x_years: 5
+    rationale: Cards expire within about 5 years, after which a stolen number is worthless.
+    flows:
+      - {conn: load-generator->frontend-proxy, hop: 1, prov: assumed, source: "browser posts the checkout form"}
+      - {conn: frontend-proxy->frontend, hop: 2, prov: assumed, source: "Envoy forwards the browser request to frontend"}
+      - {conn: frontend->checkout, hop: 3, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:234 PlaceOrderRequest.credit_card"}
+      - {conn: checkout->payment, hop: 4, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:190 ChargeRequest.credit_card"}
+
+  - name: session-ids
+    description: Session / anonymous user identifiers
+    x_years: 0
+    rationale: Expire within hours; worthless to a future decryptor. Must rank not-at-risk.
+    flows:
+      - {conn: load-generator->frontend-proxy, hop: 1, prov: assumed, source: "session cookie on every request"}
+      - {conn: frontend-proxy->frontend, hop: 2, prov: assumed, source: "session cookie on every request"}
+      - {conn: frontend->cart, hop: 3, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:44 GetCartRequest.user_id"}
+      - {conn: frontend->recommendation, hop: 3, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:61 ListRecommendationsRequest.user_id"}
+      - {conn: checkout->cart, hop: 4, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:40 EmptyCartRequest.user_id"}
+      - {conn: cart->valkey-cart, hop: 4, prov: assumed, source: "cart is keyed by user id in Valkey"}
+
+  - name: catalog-data
+    description: Public product catalog
+    x_years: 0
+    rationale: Public data.
+    flows:
+      - {conn: frontend->product-catalog, hop: 3, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:93 GetProductRequest"}
+      - {conn: recommendation->product-catalog, hop: 4, prov: measured, source: "data/raw/otel-demo/pb/demo.proto:93"}
+      - {conn: product-catalog->astronomy-db, hop: 5, prov: assumed, source: "catalog is stored in astronomy-db"}
+
+# Effort per upgrade-task kind, in years (calendar time to ship it safely in a real organisation).
+effort_years:
+  config_change: 0.25            # add X25519MLKEM768 to a group list (Envoy ecdh_curves, Postgres ssl_groups)
+  base_image_upgrade: 0.5        # e.g. Debian bookworm -> trixie (OpenSSL 3.0 -> 3.5)
+  build_toolchain_upgrade: 0.5   # builder image pins the old JDK (gradle:...-jdk17, temurin:24-jdk)
+  runtime_major_upgrade: 1.0     # e.g. JDK 17/24 -> 27
+  image_rebuild: 0.5             # rebuild a third-party image on a newer runtime
+  vendor_wait: 1.5               # upstream must ship/certify first (e.g. Kafka image on JDK 27)
+
+sensitivity_factors: [0.5, 1.0, 1.5]
+
+# Policy parameters for the experiment (see experiments/config.yaml for the run itself).
+policy:
+  p_strict_sweep: [0.0, 0.1, 0.3, 0.5]

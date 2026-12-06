@@ -1,0 +1,152 @@
+# PQ key-exchange capability matrix. Every row cites an official source.
+# Verified 2026-12-05 by fetching the source (see docs/DECISIONS.md, "capability verification").
+# Rows with verified: false are excluded from headline numbers and flagged in output.
+#
+# libraries: one row per TLS stack version Mosca models.
+#   supported: groups the library can negotiate (only the ones that matter here)
+#   default:   groups active with no configuration, in client preference order
+libraries:
+  - id: openssl-3.0
+    name: OpenSSL
+    version: "3.0"
+    supported: [X25519, secp256r1, X448, secp521r1, secp384r1, ffdhe2048, ffdhe3072, ffdhe4096]
+    default: [X25519, secp256r1, X448, secp521r1, secp384r1, ffdhe2048, ffdhe3072, ffdhe4096]
+    source: https://github.com/openssl/openssl/blob/openssl-3.0/ssl/t1_lib.c#L196
+    source_quote: "supported_groups_default[] = { 29 /* X25519 */, 23 /* secp256r1 */, 30 /* X448 */, ..."
+    verified: true
+    notes: No ML-KEM before 3.5 (OpenSSL 3.5 NEWS adds "Support for PQC algorithms (ML-KEM, ...)").
+
+  - id: openssl-3.5
+    name: OpenSSL
+    version: "3.5"
+    supported: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM512, MLKEM768, MLKEM1024, X25519, secp256r1, X448, secp384r1, secp521r1, ffdhe2048, ffdhe3072]
+    default: [X25519MLKEM768, X25519, secp256r1, X448, secp384r1, secp521r1, ffdhe2048, ffdhe3072]
+    source: https://github.com/openssl/openssl/blob/openssl-3.5/ssl/t1_lib.c#L204
+    source_quote: 'TLS_DEFAULT_GROUP_LIST "?*X25519MLKEM768 / ?*X25519:?secp256r1 / ?X448:?secp384r1:?secp521r1 / ?ffdhe2048:?ffdhe3072"'
+    also: https://github.com/openssl/openssl/blob/openssl-3.5/NEWS.md
+    verified: true
+    notes: Default keyshares are X25519MLKEM768 and X25519 (NEWS.md).
+
+  - id: go-crypto-tls-1.27
+    name: Go crypto/tls
+    version: "1.27"
+    supported: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM1024, X25519, secp256r1, secp384r1, secp521r1]
+    default: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519, secp256r1, secp384r1, secp521r1]
+    source: https://github.com/golang/go/blob/go1.27.4/src/crypto/tls/defaults.go#L23-L42
+    source_quote: "case X25519MLKEM768: return tlsmlkem.Value() != \"0\" ... curvePreferenceOrder: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM1024, X25519, ..."
+    also: https://go.dev/doc/go1.24  # "X25519MLKEM768 ... enabled by default when Config.CurvePreferences is nil"
+    verified: true
+    notes: X25519MLKEM768 default since Go 1.24; SecP*MLKEM default since 1.26; MLKEM1024 opt-in in 1.27.
+
+  - id: boringssl-envoy-1.40
+    name: BoringSSL (Envoy)
+    version: "envoy 1.40"
+    supported: [X25519MLKEM768, X25519, secp256r1]
+    default: [X25519, secp256r1]
+    source: https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto
+    source_quote: "ecdh_curves ... If not specified, the default curves will be used. In non-FIPS builds, the default curves are: X25519, P-256"
+    support_source: https://developer.hashicorp.com/consul/docs/secure/encryption/post-quantum
+    support_quote: "Envoy builds with BoringSSL that handle the group: 1.37.6, 1.38.4, 1.39.1"
+    verified: true
+    notes: Default list is from Envoy's own docs. PQ *support* is cited from HashiCorp's Consul docs (a vendor that ships Envoy), not from Envoy's changelog, so treat it as second-hand.
+
+  - id: jsse-17
+    name: Java JSSE
+    version: "17"
+    supported: [X25519, secp256r1, secp384r1, secp521r1, X448, ffdhe2048, ffdhe3072, ffdhe4096]
+    default: [X25519, secp256r1, secp384r1, secp521r1, X448, ffdhe2048, ffdhe3072, ffdhe4096]
+    source: https://openjdk.org/jeps/527
+    source_quote: "JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3 ... Status Closed / Delivered, Release 27"
+    verified: true
+    notes: No hybrid groups before JDK 27. The classical order is JEP 527's default list minus X25519MLKEM768.
+
+  - id: jsse-24
+    name: Java JSSE
+    version: "24"
+    supported: [X25519, secp256r1, secp384r1, secp521r1, X448, ffdhe2048, ffdhe3072, ffdhe4096]
+    default: [X25519, secp256r1, secp384r1, secp521r1, X448, ffdhe2048, ffdhe3072, ffdhe4096]
+    source: https://openjdk.org/jeps/527
+    source_quote: "Release 27"
+    verified: true
+    notes: JDK 24 has the ML-KEM KEM API (JEP 496) but not hybrid TLS key exchange.
+
+  - id: jsse-25
+    name: Java JSSE
+    version: "25"
+    supported: [X25519, secp256r1, secp384r1, secp521r1, X448, ffdhe2048, ffdhe3072, ffdhe4096]
+    default: [X25519, secp256r1, secp384r1, secp521r1, X448, ffdhe2048, ffdhe3072, ffdhe4096]
+    source: https://openjdk.org/jeps/527
+    source_quote: "Release 27"
+    verified: true
+
+  - id: jsse-27
+    name: Java JSSE
+    version: "27"
+    supported: [X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519, secp256r1, secp384r1, secp521r1, X448, ffdhe2048, ffdhe3072, ffdhe4096]
+    default: [X25519MLKEM768, X25519, secp256r1, secp384r1, secp521r1, X448, ffdhe2048, ffdhe3072, ffdhe4096]
+    source: https://openjdk.org/jeps/527
+    source_quote: "The complete default list of schemes will be: X25519MLKEM768, x25519, secp256r1, secp384r1, secp521r1, x448, ffdhe2048, ffdhe3072 and ffdhe4096."
+    also: https://openjdk.org/projects/jdk/27/  # General Availability 2026/09/15
+    verified: true
+
+  - id: rustls-0.23-aws-lc-rs
+    name: rustls (aws-lc-rs provider)
+    version: "0.23.48"
+    supported: [X25519MLKEM768, SecP256r1MLKEM768, secp384r1, X25519, secp256r1]
+    default: [X25519MLKEM768, secp384r1, X25519, secp256r1]
+    source: https://github.com/rustls/rustls/releases/tag/v%2F0.23.48
+    source_quote: "P-384 is now preferred over X25519 and P-256 ... X25519MLKEM768 remains the first preference for aws-lc-rs."
+    also: https://github.com/rustls/rustls/releases/tag/v%2F0.23.22
+    verified: true
+    notes: The *ring* provider has no ML-KEM; Mosca assumes aws-lc-rs, the rustls default provider.
+
+# Which OpenSSL each base OS ships (official package indexes).
+os_openssl:
+  debian-12:   {openssl: "3.0.20", lib: openssl-3.0, source: "https://tracker.debian.org/pkg/openssl", source_quote: "oldstable: 3.0.20-1~deb12u2", verified: true}
+  debian-13:   {openssl: "3.5.9",  lib: openssl-3.5, source: "https://tracker.debian.org/pkg/openssl", source_quote: "stable: 3.5.9-1~deb13u1", verified: true}
+  alpine-3.22: {openssl: "3.5.10", lib: openssl-3.5, source: "https://pkgs.alpinelinux.org/packages?name=openssl&branch=v3.22", source_quote: "3.5.10-r0", verified: true}
+  alpine-3.24: {openssl: "3.5.10", lib: openssl-3.5, source: "https://pkgs.alpinelinux.org/packages?name=openssl&branch=v3.24", source_quote: "3.5.10-r0", verified: true}
+  ubuntu-26.04: {openssl: "3.5.5", lib: openssl-3.5, source: "https://launchpad.net/ubuntu/resolute/+source/openssl", source_quote: "3.5.5-1ubuntu3.8", verified: true}
+
+# Runtime facts used to resolve a service's TLS library.
+runtimes:
+  node-24: {bundled_openssl: "3.5.9", lib: openssl-3.5, source: "https://nodejs.org/dist/index.json", source_quote: "v24.23.0 openssl 3.5.9; Node 24 bundles OpenSSL 3.5 since v24.5.0 (2025-07-31)", verified: true,
+            notes: "distroless nodejs24 is a rolling tag (digest-pinned); version computed as >= 24.5"}
+  node-26: {bundled_openssl: "3.5.9", lib: openssl-3.5, source: "https://nodejs.org/dist/index.json", source_quote: "v26.13.1 openssl 3.5.9", verified: true}
+  dotnet-aspnet-11.0.0: {os_release: ubuntu-26.04, source: "https://github.com/dotnet/dotnet-docker/blob/main/README.aspnet.md", source_quote: "11.0.0, 11.0, latest ... Ubuntu 26.04", verified: true}
+  apache-kafka-4.4.0: {java: "25", lib: jsse-25, source: "https://github.com/apache/kafka/blob/4.4.0/docker/jvm/Dockerfile#L52", source_quote: "FROM docker.io/library/eclipse-temurin:25-jre-alpine", verified: true}
+  postgres-19.0: {os_release: debian-13, source: "https://github.com/docker-library/official-images/blob/master/library/postgres", source_quote: "Tags: 19.0, 19, latest, 19.0-trixie", verified: true}
+  alpine-grpc-cpp: {lib_from: system-openssl, source: "https://github.com/alpinelinux/aports/blob/3.24-stable/community/grpc/APKBUILD", source_quote: "-DgRPC_SSL_PROVIDER=package; makedepends openssl-dev>3", verified: true}
+
+# Application-level group lists that override the library default (measured from official docs).
+app_overrides:
+  postgres:
+    groups: [X25519, secp256r1]
+    setting: ssl_groups
+    source: https://www.postgresql.org/docs/19/runtime-config-connection.html
+    source_quote: "ssl_groups ... The default is X25519:prime256v1."
+    verified: true
+  envoy:
+    groups: [X25519, secp256r1]
+    setting: ecdh_curves
+    source: https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto
+    source_quote: "In non-FIPS builds, the default curves are: X25519, P-256"
+    verified: true
+  valkey:
+    groups: null
+    source: https://github.com/valkey-io/valkey/blob/unstable/valkey.conf
+    source_quote: "(no tls-groups / ecdh option in valkey.conf: OpenSSL defaults apply)"
+    verified: true
+
+nist:
+  ir8547:
+    status: final
+    published: "2026-10"
+    url: https://csrc.nist.gov/pubs/ir/8547/final
+    pdf: https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf
+    deprecated_after: 2030
+    disallowed_after: 2035
+    pq_key_establishment_by: "2030-12-31"   # high-value assets / high-impact systems (OMB M-26-15)
+    pq_signatures_by: "2031-12-31"
+    quote: "NIST will deprecate quantum-vulnerable public-key cryptography after 2030 and disallow its use under NIST standards and guidelines after 2035."
+    verified: true

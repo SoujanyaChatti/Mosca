@@ -1,0 +1,120 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.6",
+ "version": 1,
+ "components": [
+  {
+   "bom-ref": "alg-rsa",
+   "type": "cryptographic-asset",
+   "name": "RSA",
+   "evidence": {
+    "occurrences": [
+     {
+      "location": "/etc/ssl/certs/a.pem"
+     }
+    ]
+   },
+   "cryptoProperties": {
+    "assetType": "algorithm",
+    "algorithmProperties": {
+     "primitive": "signature"
+    }
+   }
+  },
+  {
+   "bom-ref": "key-rsa",
+   "type": "cryptographic-asset",
+   "name": "RSA-2048",
+   "evidence": {
+    "occurrences": [
+     {
+      "location": "/etc/ssl/certs/a.pem"
+     }
+    ]
+   },
+   "cryptoProperties": {
+    "assetType": "related-crypto-material",
+    "relatedCryptoMaterialProperties": {
+     "type": "public-key",
+     "size": 2048
+    }
+   }
+  },
+  {
+   "bom-ref": "cert-1",
+   "type": "cryptographic-asset",
+   "name": "",
+   "evidence": {
+    "occurrences": [
+     {
+      "location": "/etc/ssl/certs/a.pem"
+     }
+    ]
+   },
+   "cryptoProperties": {
+    "assetType": "certificate",
+    "certificateProperties": {
+     "notValidAfter": "2038-01-01T00:00:00Z",
+     "subjectPublicKeyRef": "key-rsa",
+     "signatureAlgorithmRef": "alg-rsa"
+    }
+   }
+  },
+  {
+   "bom-ref": "cert-2",
+   "type": "cryptographic-asset",
+   "name": "",
+   "evidence": {
+    "occurrences": [
+     {
+      "location": "/etc/ssl/certs/b.pem"
+     }
+    ]
+   },
+   "cryptoProperties": {
+    "assetType": "certificate",
+    "certificateProperties": {
+     "notValidAfter": "2029-06-01T00:00:00Z",
+     "subjectPublicKeyRef": "key-rsa",
+     "signatureAlgorithmRef": "alg-rsa"
+    }
+   }
+  },
+  {
+   "bom-ref": "alg-mlkem",
+   "type": "cryptographic-asset",
+   "name": "ML-KEM-768",
+   "evidence": {
+    "occurrences": [
+     {
+      "location": "/app/bin/server"
+     }
+    ]
+   },
+   "cryptoProperties": {
+    "assetType": "algorithm",
+    "algorithmProperties": {
+     "primitive": "kem"
+    }
+   }
+  },
+  {
+   "bom-ref": "alg-sha",
+   "type": "cryptographic-asset",
+   "name": "SHA256",
+   "evidence": {
+    "occurrences": [
+     {
+      "location": "/app/bin/server"
+     }
+    ]
+   },
+   "cryptoProperties": {
+    "assetType": "algorithm",
+    "algorithmProperties": {
+     "primitive": "hash"
+    }
+   }
+  }
+ ]
+}

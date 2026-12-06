@@ -1,0 +1,18 @@
+# Scenario: native-tls (prov: assumed)
+#
+# As shipped, every internal hop of the OpenTelemetry Demo is plaintext (measured:
+# no TLS credentials on gRPC/HTTP clients, Kafka PLAINTEXT listeners, Postgres
+# sslmode=disable, Envoy with no transport_socket). That is reported as a finding and
+# is outside PQC scope.
+#
+# This scenario asks the PQC question: if every hop used TLS 1.3 through the
+# service's OWN runtime TLS stack, with default settings, which hops would be PQ?
+name: native-tls
+tls_version: "1.3"
+encrypt_all_hops: true
+policy_default: default          # every service starts with its library/app defaults
+assumptions:
+  - Each service terminates TLS with its runtime's stack (Go crypto/tls, JSSE, Node's bundled OpenSSL, system OpenSSL, BoringSSL in Envoy, rustls for Rust).
+  - Applications do not override the library's group list, except where an override is measured (Envoy ecdh_curves, PostgreSQL ssl_groups).
+  - shipping (Rust, awc built without TLS features) would adopt rustls with the default aws-lc-rs provider.
+  - Envoy terminates TLS, so a browser -> frontend call is two hops.

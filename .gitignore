@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+store/*.tmp*
+store/*.lock
+.DS_Store
+.env.local
+store/*.session.rl
