@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosca explorer</title>
+<meta name="description" content="Which data quantum computers will read first, and the order to fix it: a Relate context graph of 18 real services.">
+<style>
+/* VOICE work: a security briefing for platform engineers, exact and calm, one loud colour
+   IDEA Mosca's own timeline (x + y against z), set like a Swiss timetable: hanging numerals, hard rules
+   PICTURE every data asset as a row: migration y, then secrecy x, against the quantum line z; overrun in signal red
+   COLOUR white / near-black, signal red for anything harvestable, one grey; night #0e0e0e
+   TYPE Helvetica Neue / Arial at 800 for display and numerals, same family for text, mono only for ids
+   LAYOUT laptop: headline left, hanging figures right, timeline full width beneath; phone: headline, timeline, figures */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#0e0e0e,#f3f3f1);--ink2:light-dark(#4d4d4d,#b4b4b0);--mute:light-dark(#707070,#8c8c88);
+  --line:light-dark(#e2e2e0,#2a2a28);--line2:light-dark(#c9c9c6,#3d3d3a);--soft:light-dark(#f4f4f2,#171716);
+  --red:light-dark(#e4002b,#ff3b55);--red-soft:light-dark(rgba(228,0,43,.08),rgba(255,59,85,.14));
+  --sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+code,.mono{font-family:var(--mono);font-size:.875em}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+.top{border-top:6px solid var(--ink);padding-block:14px;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none}
+.brand svg{flex:none}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--ink2);padding:6px 10px;border-radius:6px;font-size:15px}
+nav a:hover{color:var(--ink);background:var(--soft)}
+
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+h1{font-size:clamp(34px,4.2vw,56px);line-height:1.04;letter-spacing:-.025em;font-weight:800;margin:0 0 18px;max-width:18ch}
+h1 .r{color:var(--red)}
+.lede{font-size:18px;color:var(--ink2);max-width:60ch;margin:0 0 24px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.wfnote{display:none;margin:-8px 0 20px;font-size:15px;color:var(--ink2);align-items:center;gap:10px;flex-wrap:wrap}
+.wfnote.on{display:flex}
+.wfnote b{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s,color .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--soft)}
+.btn-sm{min-height:36px;padding:0 14px;font-size:14px;border-width:1.5px}
+.figs{border-top:3px solid var(--ink)}
+.zbox{padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.zbox label{display:block;font-size:14px;color:var(--ink2);margin-bottom:8px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;min-height:36px;padding:0 16px;border-radius:999px;cursor:pointer;font-weight:700;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fig{display:grid;grid-template-columns:minmax(0,9.5ch) minmax(0,1fr);gap:14px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.fig b{font-size:clamp(30px,3vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig b small{font-size:.45em;font-weight:700;letter-spacing:0;margin-left:2px}
+.fig b.r{color:var(--red)}
+.fig span{font-size:15px;color:var(--ink2);line-height:1.4}
+
+.tl{margin-top:clamp(28px,4vw,48px);border-top:1px solid var(--ink)}
+.tl-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline;padding:14px 0 6px}
+.tl-head h2{margin:0;font-size:22px;letter-spacing:-.015em;font-weight:800}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
+.key i{display:inline-block;width:22px;height:10px;vertical-align:-1px;margin-right:6px}
+.k-y{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 5px);border:1px solid var(--ink)}
+.k-x{background:var(--line2)}
+.k-r{background:var(--red)}
+.k-z{width:3px!important;height:14px!important;background:var(--ink);vertical-align:-3px!important}
+.tl-grid{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) minmax(0,140px);column-gap:18px;grid-auto-flow:row dense}
+.tl-row>.tl-name{grid-column:1}
+.tl-row>.tl-track{grid-column:2}
+.tl-row>.tl-val{grid-column:3}
+.tl-axis{grid-column:1/-1;position:relative;height:30px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tl-ax{position:absolute;top:0;bottom:0;left:218px;right:158px}
+.tl-axis span{position:absolute;bottom:4px;transform:translateX(-50%)}
+.tl-axis .zl{color:var(--ink);font-weight:800;background:var(--bg);padding:0 4px;z-index:1}
+.tl-row{display:contents;cursor:pointer}
+.tl-row>*{padding:12px 0;border-top:1px solid var(--line)}
+.tl-row:hover>*{background:var(--soft)}
+.tl-row.on>*{background:var(--red-soft)}
+.tl-name{font-weight:800;font-size:16px;line-height:1.25;padding-left:4px!important}
+.tl-name small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+.track{position:relative;height:28px;margin-top:3px}
+.track i{position:absolute;top:0;bottom:0;transition:left .6s cubic-bezier(.2,.7,.2,1),width .6s cubic-bezier(.2,.7,.2,1)}
+.track .y{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.track .x{background:var(--line2)}
+.track .ov{background:var(--red);top:6px;bottom:6px}
+.track .zl{width:3px;margin-left:-1.5px;background:var(--ink);top:-12px;bottom:-12px;z-index:2}
+.chain{font-size:13px;color:var(--mute);margin-top:6px;overflow-wrap:anywhere}
+.chain code{color:var(--ink2)}
+.tl-val{text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.25;padding-right:4px!important}
+.tl-val small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.tl-val.r{color:var(--red)}
+.tl-foot{font-size:14px;color:var(--ink2);padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+.alt{background:var(--soft);border-block:1px solid var(--line)}
+.sec-h{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end;margin-bottom:26px;border-top:3px solid var(--ink);padding-top:16px}
+h2.big{font-size:clamp(28px,3vw,40px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0;max-width:24ch}
+.sec-h p{margin:0;color:var(--ink2)}
+
+.hs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,140px) minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:stretch}
+.side{background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:16px}
+.side h3{margin:0;font-size:19px;letter-spacing:-.01em}
+.side .lib{font-size:14px;color:var(--ink2);margin:2px 0 12px}
+.side .what{font-size:13px;color:var(--mute);margin-bottom:6px}
+.gl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gl li{display:flex;justify-content:space-between;gap:8px;align-items:center;font:14px var(--mono);padding:6px 10px;border-radius:7px;border:1px solid var(--line);transition:background .25s,border-color .25s,color .25s,opacity .25s}
+.gl li em{font:600 13px var(--sans);font-style:normal;color:var(--mute);white-space:nowrap}
+.gl li.pq{border-color:var(--ink)}
+.gl li.try{background:var(--soft);border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.gl li.no{opacity:.4;text-decoration:line-through}
+.gl li.hit{background:var(--red);border-color:var(--red);color:#fff}
+.gl li.hit em{color:#fff}
+.mid{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center}
+.mid svg{width:100%;height:auto;max-width:140px}
+.mid .res{font:800 21px var(--mono);color:var(--red);min-height:30px}
+.mid .res.ok{color:var(--ink)}
+.mid small{font-size:13px;color:var(--mute)}
+.verdict{background:var(--bg);border:1px solid var(--line2);border-top:4px solid var(--red);border-radius:12px;padding:16px;font-size:15px}
+.verdict h3{margin:0 0 6px;font-size:18px;overflow-wrap:anywhere}
+.verdict p{margin:0 0 10px;color:var(--ink2)}
+.verdict dl{display:grid;grid-template-columns:minmax(0,84px) minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px}
+.verdict dt{color:var(--mute)}
+.verdict dd{margin:0;overflow-wrap:anywhere}
+.vbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;align-items:center}
+.picker span{font-size:14px;color:var(--ink2);margin-right:4px}
+.pill{border:1px solid var(--line2);background:var(--bg);border-radius:999px;min-height:34px;padding:0 12px;font:13px var(--mono);cursor:pointer}
+.pill:hover{border-color:var(--ink)}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.card{background:var(--bg);border:1px solid var(--line2);border-radius:12px;min-width:0}
+.gwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#graph-svg{display:block;width:100%;height:auto;min-width:880px}
+#graph-svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.node{cursor:pointer}
+.node .box{fill:var(--bg);stroke:var(--line2);stroke-width:1.2;transition:stroke .2s}
+.node:hover .box,.node.sel .box{stroke:var(--ink);stroke-width:2}
+.node text{fill:var(--ink);font:700 14px var(--sans)}
+.node text.sub{fill:var(--mute);font:500 12px var(--mono)}
+.node.dim{opacity:.18}
+.st-pq{fill:var(--ink)}
+.st-cfg{fill:var(--bg);stroke:var(--red);stroke-width:2}
+.st-no{fill:var(--red)}
+.edge{fill:none;stroke-linecap:round;transition:stroke .5s,opacity .25s,stroke-width .3s}
+.edge.pq{stroke:var(--ink);opacity:.5}
+.edge.fb{stroke:var(--red);stroke-dasharray:7 6;animation:march 1.1s linear infinite}
+.edge.cl{stroke:var(--red);stroke-dasharray:2 5;animation:march 1.1s linear infinite}
+.edge.br{stroke:var(--red);stroke-dasharray:1 8}
+.edge.dim{opacity:.07}
+.edge.sel{opacity:1;stroke-width:5}
+.edge.flip{animation:pop .9s ease-out 1}
+.hit{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
+@keyframes march{to{stroke-dashoffset:-26}}
+@keyframes pop{0%{stroke-width:11;opacity:1}100%{}}
+.glegend{display:flex;gap:8px 20px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--ink2);align-items:center}
+.glegend i{display:inline-block;width:26px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:7px}
+.glegend .l-fb{border-color:var(--red);border-top-style:dashed}
+.glegend .l-cl{border-color:var(--red);border-top-style:dotted}
+.glegend .l-pq{opacity:.5}
+.glegend svg{vertical-align:-1px;margin-right:5px}
+.banner{display:none;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--soft);font-size:15px;border-radius:12px 12px 0 0}
+.banner.on{display:flex}
+.banner code{font-weight:700}
+
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.tabs{display:flex;gap:2px;padding:6px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:transparent;min-height:40px;padding:0 14px;border-radius:7px;cursor:pointer;color:var(--ink2);white-space:nowrap;font-weight:700;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs button small{font-weight:400;margin-left:5px;opacity:.75;font-size:13px}
+.pane{padding:16px;display:none}
+.pane.on{display:block}
+.pane>p{margin:0 0 14px;color:var(--ink2);font-size:15px}
+.item{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.item:hover{border-color:var(--ink)}
+.item.on{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--red)}
+.row{display:flex;justify-content:space-between;gap:6px 12px;align-items:baseline;flex-wrap:wrap}
+.nm{font-weight:700}
+.sm{font-size:14px;color:var(--ink2)}
+.mu{color:var(--mute)}
+.num{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num.r{color:var(--red)}
+.meter{height:6px;background:var(--soft);border-radius:3px;margin-top:9px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink);transition:width .5s}
+.note{border-left:4px solid var(--red);background:var(--soft);padding:12px 14px;margin-top:12px;font-size:15px;color:var(--ink2);border-radius:0 8px 8px 0}
+.note b{color:var(--ink)}
+.pv{display:inline-block;font:600 13px var(--sans);padding:0 7px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap;line-height:19px;vertical-align:1px}
+.pv.computed{border-style:dashed}
+.pv.assumed{border-style:dotted;border-width:2px;line-height:17px}
+.state{font:700 13px var(--sans);padding:1px 8px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--ink)}
+.state.bad{background:var(--red);border-color:var(--red);color:#fff}
+.dpane{padding:16px}
+.dpane h3{margin:0;font-size:20px;letter-spacing:-.01em}
+.groups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:14px 0}
+.groups h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:700}
+.g{display:inline-block;font:13px var(--mono);padding:2px 7px;border-radius:6px;margin:0 4px 5px 0;border:1px solid var(--line)}
+.g.pqg{border-color:var(--ink)}
+.g.neg{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.g.negpq{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.kv{display:grid;grid-template-columns:minmax(0,104px) minmax(0,1fr);gap:8px 14px;font-size:14px;margin:12px 0 0}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.hops{margin:12px 0 0;padding:0;list-style:none}
+.hops li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.hops li .h{color:var(--mute);width:48px;flex:none;font-variant-numeric:tabular-nums}
+.hops li>span:nth-child(2){flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.hops li .state{flex:none;margin-left:auto}
+.hops a{font-family:var(--mono);font-size:13.5px}
+.wv{position:relative;margin:20px 0 8px;padding-top:48px}
+.wv-row{position:relative;height:36px;margin-bottom:8px;background:var(--soft);border-radius:6px}
+.wv-bar{position:absolute;top:7px;bottom:7px;background:var(--ink);border-radius:4px}
+.wv-out{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;font-weight:700;white-space:nowrap;padding-left:8px}
+.wv-lab{position:absolute;font-size:13px;font-weight:700;white-space:nowrap;padding:0 5px}
+.wv-lab.rt{transform:translateX(-100%)}
+.wv-line{position:absolute;bottom:20px;border-left:2px dashed var(--ink)}
+.wv-line.r{border-color:var(--red)}
+.wv-axis{position:relative;height:18px;font-size:13px;color:var(--mute)}
+.wv-axis span{position:absolute;transform:translateX(-50%)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 14px}
+
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;border-top:3px solid var(--ink);padding-top:18px}
+footer h2{margin:0 0 10px;font-size:22px;letter-spacing:-.015em}
+pre{overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:14px/1.65 var(--mono);margin:0}
+footer p{color:var(--ink2);font-size:15px;margin:0 0 10px}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.edge.fb,.edge.cl,.edge.flip{animation:none}.track i,.gl li,.btn,.meter i{transition:none}}
+@media (max-width:1100px){.gl li em{display:none}.hs{grid-template-columns:minmax(0,1fr) minmax(0,110px) minmax(0,1fr)}.verdict{grid-column:1/-1}}
+@media (max-width:900px){.hero-grid,.sec-h,.below,footer .wrap{grid-template-columns:minmax(0,1fr)}.sec-h{gap:10px}}
+@media (max-width:640px){
+  nav{display:none}
+  .tl-grid{grid-template-columns:minmax(0,1fr) auto}
+  .tl-ax{left:0;right:0}
+  .tl-row>.tl-name{grid-column:1}
+  .tl-row>.tl-val{grid-column:2}
+  .tl-row>.tl-track{grid-column:1/-1;border-top:0;padding-top:0}
+  .hs{grid-template-columns:minmax(0,1fr)}
+  .mid{flex-direction:row;justify-content:flex-start}
+  .mid svg{max-width:80px}
+  .groups{grid-template-columns:minmax(0,1fr)}
+  .kv{grid-template-columns:minmax(0,1fr)}
+  .fig{grid-template-columns:minmax(0,7.5ch) minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Mosca, top of page">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="var(--ink)"/><path d="M7 22V9l8 8 8-8v13" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linejoin="round"/><circle cx="23" cy="9" r="3.4" fill="var(--red)"/></svg>
+      Mosca
+    </a>
+    <nav aria-label="Sections">
+      <a href="#exposure">Exposure</a><a href="#fallback">Silent fallback</a><a href="#graph">Graph</a><a href="#graph" data-tab="fix">Fix first</a><a href="#graph" data-tab="waves">Waves</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1 id="headline">Loading the graph…</h1>
+      <p class="lede">Quantum risk lives between services. Mosca models 18 real ones as a <b>Relate</b> graph, computes <b>y</b>, the years until every hop carrying a piece of data is post-quantum, from the longest upgrade chain behind its weakest hop, and ranks fixes by the exposure they actually remove.</p>
+      <p class="wfnote" id="wfnote" role="status"></p>
+      <div class="ctas">
+        <a class="btn" href="#graph">Explore the graph
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+        <button class="btn ghost" id="cta-fix" type="button">Replay the best fix</button>
+      </div>
+    </div>
+    <aside class="figs" aria-label="Key figures">
+      <div class="zbox">
+        <label id="zlab">Year a quantum computer breaks today's key exchange (z) <span class="pv assumed">assumed</span></label>
+        <div class="seg" id="zseg" role="group" aria-labelledby="zlab"></div>
+      </div>
+      <div id="figs"></div>
+    </aside>
+  </div>
+
+  <div class="wrap tl" id="exposure">
+    <div class="tl-head">
+      <h2>Mosca's inequality, per data asset</h2>
+      <div class="key"><span><i class="k-y"></i>y: years to migrate every hop it crosses</span><span><i class="k-x"></i>x: years it must stay secret</span><span><i class="k-z"></i>z: quantum day</span><span><i class="k-r"></i>readable while still secret</span></div>
+    </div>
+    <div class="tl-grid" id="timeline" role="list"></div>
+    <div class="tl-foot" id="tl-foot"></div>
+  </div>
+</section>
+
+<section class="band alt" id="fallback">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2 class="big">Both sides look modern. The handshake is still classical.</h2>
+      <p>TLS 1.3 takes the first group in the client's list that the server accepts. If the server can't do ML-KEM, a post-quantum client quietly settles for X25519, and that traffic can be recorded today and decrypted later.</p>
+    </div>
+    <div class="hs" id="hs"></div>
+    <div class="picker" id="picker" role="group" aria-label="Choose a silently falling-back connection"></div>
+  </div>
+</section>
+
+<section class="band" id="graph">
+  <div class="wrap">
+    <div class="sec-h">
+      <h2 class="big" id="graph-title">The graph</h2>
+      <p>Each hop is a <b>Connection</b> node holding both sides' groups, the data that crosses it and the tasks that block it. Click a hop or a service; pick a fix to replay its rolled-back transaction.</p>
+    </div>
+    <div class="card">
+      <div class="banner" id="banner" role="status"></div>
+      <div class="gwrap"><svg id="graph-svg" role="img" aria-label="Services and connections, styled by negotiated key exchange"></svg></div>
+      <div class="glegend">
+        <span><i class="l-pq"></i>post-quantum (hybrid ML-KEM)</span>
+        <span><i class="l-fb"></i>silent fallback</span>
+        <span><i class="l-cl"></i>classical, neither side can</span>
+        <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="st-pq"/></svg>PQ-capable stack</span>
+        <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" class="st-cfg"/></svg>config hides PQ</span>
+        <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="st-no"/></svg>no PQ in stack</span>
+        <span class="mu">thicker = more data assets · left = client, right = server</span>
+      </div>
+    </div>
+    <div class="below">
+      <div class="card">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="pane" id="pane-fix" role="tabpanel"></div>
+        <div class="pane" id="pane-data" role="tabpanel"></div>
+        <div class="pane" id="pane-fb" role="tabpanel"></div>
+        <div class="pane" id="pane-waves" role="tabpanel"></div>
+      </div>
+      <div class="card" id="detail" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <div>
+      <h2>Run it yourself</h2>
+      <pre>make demo        # Q1–Q4 from store/mosca.rl, Python 3.11+ only
+make explorer    # regenerate this page from the store
+./mosca preflight checkout pq_strict
+make mcp         # let a coding agent consult the graph</pre>
+    </div>
+    <div>
+      <p id="foot-snap"></p>
+      <p>Provenance on every number: <span class="pv measured">measured</span> from repo files, CBOM scans or real handshakes, <span class="pv computed">computed</span> by Mosca's queries, <span class="pv assumed">assumed</span> scenario parameters in <code>data/assumptions.yaml</code>. The graph analyses a TLS 1.3 scenario; as shipped, every internal hop of this system is plaintext.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const D = {"assets":{"catalog-data":{"description":"Public product catalog","name":"catalog-data","rationale":"Public data.","x":0},"customer-pii":{"description":"Customer email and shipping address","name":"customer-pii","rationale":"Identity data stays sensitive for a decade or more (no fixed expiry).","x":10},"order-records":{"description":"Orders, amounts and line items (financial records)","name":"order-records","rationale":"Typical financial-record retention period.","x":7},"payment-card":{"description":"Card number, CVV and expiry","name":"payment-card","rationale":"Cards expire within about 5 years, after which a stolen number is worthless.","x":5},"session-ids":{"description":"Session / anonymous user identifiers","name":"session-ids","rationale":"Expire within hours; worthless to a future decryptor. Must rank not-at-risk.","x":0}},"by_z":{"2030":{"q1":{"positive_total":14.5,"rows":[{"asset":"customer-pii","at_risk":true,"chain":["upg:kafka","vendor:kafka-image-jdk27"],"explanation":"customer-pii: x=10.0y [assumed] + y=2.0y [computed: accounting->kafka\u2192upg:kafka\u2192vendor:kafka-image-jdk27] \u2212 z=4.0y [assumed] = 8.0y","exposure":8.0,"flow_prov":["measured","assumed"],"hop":"accounting->kafka","hop_state":"classical","provenance":{"exposure":"computed","flows":["measured","assumed"],"x":"assumed","y":"computed"},"total_hops":10,"unsafe_hops":6,"x":10.0,"y":2.0},{"asset":"order-records","at_risk":true,"chain":["upg:kafka","vendor:kafka-image-jdk27"],"explanation":"order-records: x=7.0y [assumed] + y=2.0y [computed: accounting->kafka\u2192upg:kafka\u2192vendor:kafka-image-jdk27] \u2212 z=4.0y [assumed] = 5.0y","exposure":5.0,"flow_prov":["measured"],"hop":"accounting->kafka","hop_state":"classical","provenance":{"exposure":"computed","flows":["measured"],"x":"assumed","y":"computed"},"total_hops":6,"unsafe_hops":4,"x":7.0,"y":2.0},{"asset":"payment-card","at_risk":true,"chain":["upg:load-generator"],"explanation":"payment-card: x=5.0y [assumed] + y=0.5y [computed: load-generator->frontend-proxy\u2192upg:load-generator] \u2212 z=4.0y [assumed] = 1.5y","exposure":1.5,"flow_prov":["measured","assumed"],"hop":"load-generator->frontend-proxy","hop_state":"classical","provenance":{"exposure":"computed","flows":["measured","assumed"],"x":"assumed","y":"computed"},"total_hops":4,"unsafe_hops":2,"x":5.0,"y":0.5},{"asset":"catalog-data","at_risk":false,"chain":["upg:recommendation","tool:recommendation"],"explanation":"catalog-data: x=0.0y [assumed] + y=1.5y [computed: recommendation->product-catalog\u2192upg:recommendation\u2192tool:recommendation] \u2212 z=4.0y [assumed] = -2.5y","exposure":-2.5,"flow_prov":["assumed","measured"],"hop":"recommendation->product-catalog","hop_state":"classical","provenance":{"exposure":"computed","flows":["assumed","measured"],"x":"assumed","y":"computed"},"total_hops":3,"unsafe_hops":2,"x":0.0,"y":1.5},{"asset":"session-ids","at_risk":false,"chain":["upg:recommendation","tool:recommendation"],"explanation":"session-ids: x=0.0y [assumed] + y=1.5y [computed: frontend->recommendation\u2192upg:recommendation\u2192tool:recommendation] \u2212 z=4.0y [assumed] = -2.5y","exposure":-2.5,"flow_prov":["assumed","measured"],"hop":"frontend->recommendation","hop_state":"classical","provenance":{"exposure":"computed","flows":["assumed","measured"],"x":"assumed","y":"computed"},"total_hops":6,"unsafe_hops":3,"x":0.0,"y":1.5}],"z":4.0,"z_year":2030},"q3":{"counterfactual":[{"after":{"catalog-data":-2.5,"customer-pii":6.5,"order-records":3.25,"payment-card":1.5,"session-ids":-2.5},"assets_cleared":[],"closure":["upg:fraud-detection","tool:fraud-detection","upg:kafka","vendor:kafka-image-jdk27"],"connections_now_pq":["accounting->kafka","checkout->kafka","fraud-detection->kafka"],"coupled":true,"effort_years":3.5,"label":"upg:fraud-detection + upg:kafka","removed":3.25,"tasks":["upg:fraud-detection","upg:kafka"]},{"after":{"catalog-data":-2.5,"customer-pii":8.0,"order-records":5.0,"payment-card":null,"session-ids":-2.5},"assets_cleared":["payment-card"],"closure":["cfg:frontend-proxy","upg:load-generator"],"connections_now_pq":["frontend-proxy->frontend","frontend-proxy->load-generator","load-generator->frontend-proxy"],"coupled":true,"effort_years":0.75,"label":"cfg:frontend-proxy + upg:load-generator","removed":1.5,"tasks":["cfg:frontend-proxy","upg:load-generator"]},{"after":{"catalog-data":-2.5,"customer-pii":7.5,"order-records":4.5,"payment-card":1.5,"session-ids":-2.5},"assets_cleared":[],"closure":["upg:kafka","vendor:kafka-image-jdk27"],"connections_now_pq":["accounting->kafka","checkout->kafka"],"effort_years":2.0,"label":"upg:kafka","removed":1.0,"tasks":["upg:kafka"]},{"after":{"catalog-data":-2.5,"customer-pii":8.0,"order-records":5.0,"payment-card":1.25,"session-ids":-2.5},"assets_cleared":[],"closure":["upg:load-generator"],"connections_now_pq":[],"effort_years":0.5,"label":"upg:load-generator","removed":0.25,"tasks":["upg:load-generator"]},{"after":{"catalog-data":-2.5,"customer-pii":8.0,"order-records":5.0,"payment-card":1.5,"session-ids":-2.5},"assets_cleared":[],"closure":["cfg:astronomy-db"],"connections_now_pq":["accounting->astronomy-db","product-catalog->astronomy-db"],"effort_years":0.25,"label":"cfg:astronomy-db","removed":0.0,"tasks":["cfg:astronomy-db"]},{"after":{"catalog-data":-2.5,"customer-pii":8.0,"order-records":5.0,"payment-card":1.5,"session-ids":-2.5},"assets_cleared":[],"closure":["cfg:frontend-proxy"],"connections_now_pq":["frontend-proxy->frontend"],"effort_years":0.25,"label":"cfg:frontend-proxy","removed":0.0,"tasks":["cfg:frontend-proxy"]},{"after":{"catalog-data":-2.5,"customer-pii":8.0,"order-records":5.0,"payment-card":1.5,"session-ids":-2.5},"assets_cleared":[],"closure":["upg:ad","tool:ad"],"connections_now_pq":["frontend->ad"],"effort_years":1.5,"label":"upg:ad","removed":0.0,"tasks":["upg:ad"]},{"after":{"catalog-data":-2.5,"customer-pii":8.0,"order-records":5.0,"payment-card":1.5,"session-ids":-2.5},"assets_cleared":[],"closure":["upg:fraud-detection","tool:fraud-detection"],"connections_now_pq":[],"effort_years":1.5,"label":"upg:fraud-detection","removed":0.0,"tasks":["upg:fraud-detection"]},{"after":{"catalog-data":-3.75,"customer-pii":8.0,"order-records":5.0,"payment-card":1.5,"session-ids":-3.5},"assets_cleared":[],"closure":["upg:recommendation","tool:recommendation"],"connections_now_pq":["frontend->recommendation","recommendation->product-catalog"],"effort_years":1.5,"label":"upg:recommendation","removed":0.0,"tasks":["upg:recommendation"]}],"degree":[{"connections":["load-generator->frontend-proxy","frontend-proxy->frontend","frontend-proxy->load-generator"],"degree":3,"task":"cfg:frontend-proxy"},{"connections":["accounting->kafka","checkout->kafka","fraud-detection->kafka"],"degree":3,"task":"upg:kafka"},{"connections":["accounting->astronomy-db","product-catalog->astronomy-db"],"degree":2,"task":"cfg:astronomy-db"},{"connections":["frontend-proxy->load-generator","load-generator->frontend-proxy"],"degree":2,"task":"upg:load-generator"},{"connections":["frontend->recommendation","recommendation->product-catalog"],"degree":2,"task":"upg:recommendation"},{"connections":["frontend->ad"],"degree":1,"task":"upg:ad"},{"connections":["fraud-detection->kafka"],"degree":1,"task":"upg:fraud-detection"}],"degree_choice_removed":0.0,"differ":true,"top_counterfactual_single":"upg:kafka","top_degree":"cfg:frontend-proxy","z_year":2030},"top3_stable":true},"2033":{"q1":{"positive_total":7.0,"rows":[{"asset":"customer-pii","at_risk":true,"chain":["upg:kafka","vendor:kafka-image-jdk27"],"explanation":"customer-pii: x=10.0y [assumed] + y=2.0y [computed: accounting->kafka\u2192upg:kafka\u2192vendor:kafka-image-jdk27] \u2212 z=7.0y [assumed] = 5.0y","exposure":5.0,"flow_prov":["measured","assumed"],"hop":"accounting->kafka","hop_state":"classical","provenance":{"exposure":"computed","flows":["measured","assumed"],"x":"assumed","y":"computed"},"total_hops":10,"unsafe_hops":6,"x":10.0,"y":2.0},{"asset":"order-records","at_risk":true,"chain":["upg:kafka","vendor:kafka-image-jdk27"],"explanation":"order-records: x=7.0y [assumed] + y=2.0y [computed: accounting->kafka\u2192upg:kafka\u2192vendor:kafka-image-jdk27] \u2212 z=7.0y [assumed] = 2.0y","exposure":2.0,"flow_prov":["measured"],"hop":"accounting->kafka","hop_state":"classical","provenance":{"exposure":"computed","flows":["measured"],"x":"assumed","y":"computed"},"total_hops":6,"unsafe_hops":4,"x":7.0,"y":2.0},{"asset":"payment-card","at_risk":false,"chain":["upg:load-generator"],"explanation":"payment-card: x=5.0y [assumed] + y=0.5y [computed: load-generator->frontend-proxy\u2192upg:load-generator] \u2212 z=7.0y [assumed] = -1.5y","exposure":-1.5,"flow_prov":["measured","assumed"],"hop":"load-generator->frontend-proxy","hop_state":"classical","provenance":{"exposure":"computed","flows":["measured","assumed"],"x":"assumed","y":"computed"},"total_hops":4,"unsafe_hops":2,"x":5.0,"y":0.5},{"asset":"catalog-data","at_risk":false,"chain":["upg:recommendation","tool:recommendation"],"explanation":"catalog-data: x=0.0y [assumed] + y=1.5y [computed: recommendation->product-catalog\u2192upg:recommendation\u2192tool:recommendation] \u2212 z=7.0y [assumed] = -5.5y","exposure":-5.5,"flow_prov":["assumed","measured"],"hop":"recommendation->product-catalog","hop_state":"classical","provenance":{"exposure":"computed","flows":["assumed","measured"],"x":"assumed","y":"computed"},"total_hops":3,"unsafe_hops":2,"x":0.0,"y":1.5},{"asset":"session-ids","at_risk":false,"chain":["upg:recommendation","tool:recommendation"],"explanation":"session-ids: x=0.0y [assumed] + y=1.5y [computed: frontend->recommendation\u2192upg:recommendation\u2192tool:recommendation] \u2212 z=7.0y [assumed] = -5.5y","exposure":-5.5,"flow_prov":["assumed","measured"],"hop":"frontend->recommendation","hop_state":"classical","provenance":{"exposure":"computed","flows":["assumed","measured"],"x":"assumed","y":"computed"},"total_hops":6,"unsafe_hops":3,"x":0.0,"y":1.5}],"z":7.0,"z_year":2033},"q3":{"counterfactual":[{"after":{"catalog-data":-5.5,"customer-pii":3.5,"order-records":0.25,"payment-card":-1.5,"session-ids":-5.5},"assets_cleared":[],"closure":["upg:fraud-detection","tool:fraud-detection","upg:kafka","vendor:kafka-image-jdk27"],"connections_now_pq":["accounting->kafka","checkout->kafka","fraud-detection->kafka"],"coupled":true,"effort_years":3.5,"label":"upg:fraud-detection + upg:kafka","removed":3.25,"tasks":["upg:fraud-detection","upg:kafka"]},{"after":{"catalog-data":-5.5,"customer-pii":4.5,"order-records":1.5,"payment-card":-1.5,"session-ids":-5.5},"assets_cleared":[],"closure":["upg:kafka","vendor:kafka-image-jdk27"],"connections_now_pq":["accounting->kafka","checkout->kafka"],"effort_years":2.0,"label":"upg:kafka","removed":1.0,"tasks":["upg:kafka"]},{"after":{"catalog-data":-5.5,"customer-pii":5.0,"order-records":2.0,"payment-card":-1.5,"session-ids":-5.5},"assets_cleared":[],"closure":["cfg:astronomy-db"],"connections_now_pq":["accounting->astronomy-db","product-catalog->astronomy-db"],"effort_years":0.25,"label":"cfg:astronomy-db","removed":0.0,"tasks":["cfg:astronomy-db"]},{"after":{"catalog-data":-5.5,"customer-pii":5.0,"order-records":2.0,"payment-card":-1.5,"session-ids":-5.5},"assets_cleared":[],"closure":["cfg:frontend-proxy"],"connections_now_pq":["frontend-proxy->frontend"],"effort_years":0.25,"label":"cfg:frontend-proxy","removed":0.0,"tasks":["cfg:frontend-proxy"]},{"after":{"catalog-data":-5.5,"customer-pii":5.0,"order-records":2.0,"payment-card":-1.75,"session-ids":-5.5},"assets_cleared":[],"closure":["upg:load-generator"],"connections_now_pq":[],"effort_years":0.5,"label":"upg:load-generator","removed":0.0,"tasks":["upg:load-generator"]},{"after":{"catalog-data":-5.5,"customer-pii":5.0,"order-records":2.0,"payment-card":null,"session-ids":-5.5},"assets_cleared":["payment-card"],"closure":["cfg:frontend-proxy","upg:load-generator"],"connections_now_pq":["frontend-proxy->frontend","frontend-proxy->load-generator","load-generator->frontend-proxy"],"coupled":true,"effort_years":0.75,"label":"cfg:frontend-proxy + upg:load-generator","removed":0.0,"tasks":["cfg:frontend-proxy","upg:load-generator"]},{"after":{"catalog-data":-5.5,"customer-pii":5.0,"order-records":2.0,"payment-card":-1.5,"session-ids":-5.5},"assets_cleared":[],"closure":["upg:ad","tool:ad"],"connections_now_pq":["frontend->ad"],"effort_years":1.5,"label":"upg:ad","removed":0.0,"tasks":["upg:ad"]},{"after":{"catalog-data":-5.5,"customer-pii":5.0,"order-records":2.0,"payment-card":-1.5,"session-ids":-5.5},"assets_cleared":[],"closure":["upg:fraud-detection","tool:fraud-detection"],"connections_now_pq":[],"effort_years":1.5,"label":"upg:fraud-detection","removed":0.0,"tasks":["upg:fraud-detection"]},{"after":{"catalog-data":-6.75,"customer-pii":5.0,"order-records":2.0,"payment-card":-1.5,"session-ids":-6.5},"assets_cleared":[],"closure":["upg:recommendation","tool:recommendation"],"connections_now_pq":["frontend->recommendation","recommendation->product-catalog"],"effort_years":1.5,"label":"upg:recommendation","removed":0.0,"tasks":["upg:recommendation"]}],"degree":[{"connections":["load-generator->frontend-proxy","frontend-proxy->frontend","frontend-proxy->load-generator"],"degree":3,"task":"cfg:frontend-proxy"},{"connections":["accounting->kafka","checkout->kafka","fraud-detection->kafka"],"degree":3,"task":"upg:kafka"},{"connections":["accounting->astronomy-db","product-catalog->astronomy-db"],"degree":2,"task":"cfg:astronomy-db"},{"connections":["frontend-proxy->load-generator","load-generator->frontend-proxy"],"degree":2,"task":"upg:load-generator"},{"connections":["frontend->recommendation","recommendation->product-catalog"],"degree":2,"task":"upg:recommendation"},{"connections":["frontend->ad"],"degree":1,"task":"upg:ad"},{"connections":["fraud-detection->kafka"],"degree":1,"task":"upg:fraud-detection"}],"degree_choice_removed":0.0,"differ":true,"top_counterfactual_single":"upg:kafka","top_degree":"cfg:frontend-proxy","z_year":2033},"top3_stable":true},"2035":{"q1":{"positive_total":3.0,"rows":[{"asset":"customer-pii","at_risk":true,"chain":["upg:kafka","vendor:kafka-image-jdk27"],"explanation":"customer-pii: x=10.0y [assumed] + y=2.0y [computed: accounting->kafka\u2192upg:kafka\u2192vendor:kafka-image-jdk27] \u2212 z=9.0y [assumed] = 3.0y","exposure":3.0,"flow_prov":["measured","assumed"],"hop":"accounting->kafka","hop_state":"classical","provenance":{"exposure":"computed","flows":["measured","assumed"],"x":"assumed","y":"computed"},"total_hops":10,"unsafe_hops":6,"x":10.0,"y":2.0},{"asset":"order-records","at_risk":false,"chain":["upg:kafka","vendor:kafka-image-jdk27"],"explanation":"order-records: x=7.0y [assumed] + y=2.0y [computed: accounting->kafka\u2192upg:kafka\u2192vendor:kafka-image-jdk27] \u2212 z=9.0y [assumed] = 0.0y","exposure":0.0,"flow_prov":["measured"],"hop":"accounting->kafka","hop_state":"classical","provenance":{"exposure":"computed","flows":["measured"],"x":"assumed","y":"computed"},"total_hops":6,"unsafe_hops":4,"x":7.0,"y":2.0},{"asset":"payment-card","at_risk":false,"chain":["upg:load-generator"],"explanation":"payment-card: x=5.0y [assumed] + y=0.5y [computed: load-generator->frontend-proxy\u2192upg:load-generator] \u2212 z=9.0y [assumed] = -3.5y","exposure":-3.5,"flow_prov":["measured","assumed"],"hop":"load-generator->frontend-proxy","hop_state":"classical","provenance":{"exposure":"computed","flows":["measured","assumed"],"x":"assumed","y":"computed"},"total_hops":4,"unsafe_hops":2,"x":5.0,"y":0.5},{"asset":"catalog-data","at_risk":false,"chain":["upg:recommendation","tool:recommendation"],"explanation":"catalog-data: x=0.0y [assumed] + y=1.5y [computed: recommendation->product-catalog\u2192upg:recommendation\u2192tool:recommendation] \u2212 z=9.0y [assumed] = -7.5y","exposure":-7.5,"flow_prov":["assumed","measured"],"hop":"recommendation->product-catalog","hop_state":"classical","provenance":{"exposure":"computed","flows":["assumed","measured"],"x":"assumed","y":"computed"},"total_hops":3,"unsafe_hops":2,"x":0.0,"y":1.5},{"asset":"session-ids","at_risk":false,"chain":["upg:recommendation","tool:recommendation"],"explanation":"session-ids: x=0.0y [assumed] + y=1.5y [computed: frontend->recommendation\u2192upg:recommendation\u2192tool:recommendation] \u2212 z=9.0y [assumed] = -7.5y","exposure":-7.5,"flow_prov":["assumed","measured"],"hop":"frontend->recommendation","hop_state":"classical","provenance":{"exposure":"computed","flows":["assumed","measured"],"x":"assumed","y":"computed"},"total_hops":6,"unsafe_hops":3,"x":0.0,"y":1.5}],"z":9.0,"z_year":2035},"q3":{"counterfactual":[{"after":{"catalog-data":-7.5,"customer-pii":1.5,"order-records":-1.75,"payment-card":-3.5,"session-ids":-7.5},"assets_cleared":[],"closure":["upg:fraud-detection","tool:fraud-detection","upg:kafka","vendor:kafka-image-jdk27"],"connections_now_pq":["accounting->kafka","checkout->kafka","fraud-detection->kafka"],"coupled":true,"effort_years":3.5,"label":"upg:fraud-detection + upg:kafka","removed":1.5,"tasks":["upg:fraud-detection","upg:kafka"]},{"after":{"catalog-data":-7.5,"customer-pii":2.5,"order-records":-0.5,"payment-card":-3.5,"session-ids":-7.5},"assets_cleared":[],"closure":["upg:kafka","vendor:kafka-image-jdk27"],"connections_now_pq":["accounting->kafka","checkout->kafka"],"effort_years":2.0,"label":"upg:kafka","removed":0.5,"tasks":["upg:kafka"]},{"after":{"catalog-data":-7.5,"customer-pii":3.0,"order-records":0.0,"payment-card":-3.5,"session-ids":-7.5},"assets_cleared":[],"closure":["cfg:astronomy-db"],"connections_now_pq":["accounting->astronomy-db","product-catalog->astronomy-db"],"effort_years":0.25,"label":"cfg:astronomy-db","removed":0.0,"tasks":["cfg:astronomy-db"]},{"after":{"catalog-data":-7.5,"customer-pii":3.0,"order-records":0.0,"payment-card":-3.5,"session-ids":-7.5},"assets_cleared":[],"closure":["cfg:frontend-proxy"],"connections_now_pq":["frontend-proxy->frontend"],"effort_years":0.25,"label":"cfg:frontend-proxy","removed":0.0,"tasks":["cfg:frontend-proxy"]},{"after":{"catalog-data":-7.5,"customer-pii":3.0,"order-records":0.0,"payment-card":-3.75,"session-ids":-7.5},"assets_cleared":[],"closure":["upg:load-generator"],"connections_now_pq":[],"effort_years":0.5,"label":"upg:load-generator","removed":0.0,"tasks":["upg:load-generator"]},{"after":{"catalog-data":-7.5,"customer-pii":3.0,"order-records":0.0,"payment-card":null,"session-ids":-7.5},"assets_cleared":["payment-card"],"closure":["cfg:frontend-proxy","upg:load-generator"],"connections_now_pq":["frontend-proxy->frontend","frontend-proxy->load-generator","load-generator->frontend-proxy"],"coupled":true,"effort_years":0.75,"label":"cfg:frontend-proxy + upg:load-generator","removed":0.0,"tasks":["cfg:frontend-proxy","upg:load-generator"]},{"after":{"catalog-data":-7.5,"customer-pii":3.0,"order-records":0.0,"payment-card":-3.5,"session-ids":-7.5},"assets_cleared":[],"closure":["upg:ad","tool:ad"],"connections_now_pq":["frontend->ad"],"effort_years":1.5,"label":"upg:ad","removed":0.0,"tasks":["upg:ad"]},{"after":{"catalog-data":-7.5,"customer-pii":3.0,"order-records":0.0,"payment-card":-3.5,"session-ids":-7.5},"assets_cleared":[],"closure":["upg:fraud-detection","tool:fraud-detection"],"connections_now_pq":[],"effort_years":1.5,"label":"upg:fraud-detection","removed":0.0,"tasks":["upg:fraud-detection"]},{"after":{"catalog-data":-8.75,"customer-pii":3.0,"order-records":0.0,"payment-card":-3.5,"session-ids":-8.5},"assets_cleared":[],"closure":["upg:recommendation","tool:recommendation"],"connections_now_pq":["frontend->recommendation","recommendation->product-catalog"],"effort_years":1.5,"label":"upg:recommendation","removed":0.0,"tasks":["upg:recommendation"]}],"degree":[{"connections":["load-generator->frontend-proxy","frontend-proxy->frontend","frontend-proxy->load-generator"],"degree":3,"task":"cfg:frontend-proxy"},{"connections":["accounting->kafka","checkout->kafka","fraud-detection->kafka"],"degree":3,"task":"upg:kafka"},{"connections":["accounting->astronomy-db","product-catalog->astronomy-db"],"degree":2,"task":"cfg:astronomy-db"},{"connections":["frontend-proxy->load-generator","load-generator->frontend-proxy"],"degree":2,"task":"upg:load-generator"},{"connections":["frontend->recommendation","recommendation->product-catalog"],"degree":2,"task":"upg:recommendation"},{"connections":["frontend->ad"],"degree":1,"task":"upg:ad"},{"connections":["fraud-detection->kafka"],"degree":1,"task":"upg:fraud-detection"}],"degree_choice_removed":0.0,"differ":true,"top_counterfactual_single":"upg:kafka","top_degree":"cfg:frontend-proxy","z_year":2035},"top3_stable":true}},"connections":[{"blockers":[{"side":"server","task":"cfg:astronomy-db"}],"client":"accounting","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_pq":true,"encrypted_as_shipped":false,"fallback":true,"flows":[{"asset":"customer-pii","hop":6,"prov":"measured","source":"data/raw/otel-demo/src/accounting/Entities.cs:22 ShippingEntity.StreetAddress"},{"asset":"order-records","hop":6,"prov":"measured","source":"data/raw/otel-demo/src/accounting/Entities.cs:54 OrderEntity"}],"id":"accounting->astronomy-db","negotiated":"X25519","port":5432,"protocol":"postgres","prov":"measured","reason":"server library supports PQ but its active group list omits it","server":"astronomy-db","server_groups":["X25519","secp256r1"],"server_pq":false,"source":"data/raw/otel-demo/compose.full.yaml:38","state":"classical","tls":"1.3","tls_prov":"assumed","via":"DB_CONNECTION_STRING"},{"blockers":[{"side":"server","task":"upg:kafka"}],"client":"accounting","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_pq":true,"encrypted_as_shipped":false,"fallback":true,"flows":[{"asset":"customer-pii","hop":5,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:212 OrderResult consumed by accounting"},{"asset":"order-records","hop":5,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:208 OrderResult"}],"id":"accounting->kafka","negotiated":"X25519","port":9092,"protocol":"kafka","prov":"measured","reason":"server library has no PQ group","server":"kafka","server_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"server_pq":false,"source":"data/raw/otel-demo/compose.full.yaml:26","state":"classical","tls":"1.3","tls_prov":"assumed","via":"KAFKA_ADDR"},{"blockers":[],"client":"cart","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[{"asset":"session-ids","hop":4,"prov":"assumed","source":"cart is keyed by user id in Valkey"}],"id":"cart->valkey-cart","negotiated":"X25519MLKEM768","port":6379,"protocol":"redis","prov":"measured","reason":"negotiated X25519MLKEM768","server":"valkey-cart","server_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:98","state":"pq","tls":"1.3","tls_prov":"assumed","via":"VALKEY_ADDR"},{"blockers":[],"client":"checkout","client_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[{"asset":"session-ids","hop":4,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:40 EmptyCartRequest.user_id"}],"id":"checkout->cart","negotiated":"X25519MLKEM768","port":7070,"protocol":"grpc","prov":"measured","reason":"negotiated X25519MLKEM768","server":"cart","server_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:139","state":"pq","tls":"1.3","tls_prov":"assumed","via":"CART_ADDR"},{"blockers":[],"client":"checkout","client_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[],"id":"checkout->currency","negotiated":"X25519MLKEM768","port":7001,"protocol":"grpc","prov":"measured","reason":"negotiated X25519MLKEM768","server":"currency","server_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:140","state":"pq","tls":"1.3","tls_prov":"assumed","via":"CURRENCY_ADDR"},{"blockers":[],"client":"checkout","client_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[{"asset":"customer-pii","hop":4,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:217 SendOrderConfirmationRequest.email"}],"id":"checkout->email","negotiated":"X25519MLKEM768","port":6060,"protocol":"http","prov":"measured","reason":"negotiated X25519MLKEM768","server":"email","server_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:141","state":"pq","tls":"1.3","tls_prov":"assumed","via":"EMAIL_ADDR"},{"blockers":[{"side":"server","task":"upg:kafka"}],"client":"checkout","client_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"client_pq":true,"encrypted_as_shipped":false,"fallback":true,"flows":[{"asset":"customer-pii","hop":4,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:212 OrderResult.shipping_address"},{"asset":"order-records","hop":4,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:208 OrderResult"}],"id":"checkout->kafka","negotiated":"X25519","port":9092,"protocol":"kafka","prov":"measured","reason":"server library has no PQ group","server":"kafka","server_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"server_pq":false,"source":"data/raw/otel-demo/compose.full.yaml:141","state":"classical","tls":"1.3","tls_prov":"assumed","via":"KAFKA_ADDR"},{"blockers":[],"client":"checkout","client_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[{"asset":"order-records","hop":4,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:189 ChargeRequest.amount"},{"asset":"payment-card","hop":4,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:190 ChargeRequest.credit_card"}],"id":"checkout->payment","negotiated":"X25519MLKEM768","port":50051,"protocol":"grpc","prov":"measured","reason":"negotiated X25519MLKEM768","server":"payment","server_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:142","state":"pq","tls":"1.3","tls_prov":"assumed","via":"PAYMENT_ADDR"},{"blockers":[],"client":"checkout","client_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[],"id":"checkout->product-catalog","negotiated":"X25519MLKEM768","port":3550,"protocol":"grpc","prov":"measured","reason":"negotiated X25519MLKEM768","server":"product-catalog","server_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:143","state":"pq","tls":"1.3","tls_prov":"assumed","via":"PRODUCT_CATALOG_ADDR"},{"blockers":[],"client":"checkout","client_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[{"asset":"customer-pii","hop":4,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:122 ShipOrderRequest.address"}],"id":"checkout->shipping","negotiated":"X25519MLKEM768","port":50050,"protocol":"http","prov":"measured","reason":"negotiated X25519MLKEM768","server":"shipping","server_groups":["X25519MLKEM768","secp384r1","X25519","secp256r1"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:144","state":"pq","tls":"1.3","tls_prov":"assumed","via":"SHIPPING_ADDR"},{"blockers":[{"side":"client","task":"upg:fraud-detection"},{"side":"server","task":"upg:kafka"}],"client":"fraud-detection","client_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"client_pq":false,"encrypted_as_shipped":false,"fallback":false,"flows":[{"asset":"customer-pii","hop":5,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:212 OrderResult consumed by fraud-detection"},{"asset":"order-records","hop":5,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:208 OrderResult"}],"id":"fraud-detection->kafka","negotiated":"X25519","port":9092,"protocol":"kafka","prov":"measured","reason":"neither endpoint supports a PQ group","server":"kafka","server_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"server_pq":false,"source":"data/raw/otel-demo/compose.full.yaml:70","state":"classical","tls":"1.3","tls_prov":"assumed","via":"KAFKA_ADDR"},{"blockers":[{"side":"server","task":"upg:ad"}],"client":"frontend","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_pq":true,"encrypted_as_shipped":false,"fallback":true,"flows":[],"id":"frontend->ad","negotiated":"X25519","port":9555,"protocol":"grpc","prov":"measured","reason":"server library has no PQ group","server":"ad","server_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"server_pq":false,"source":"data/raw/otel-demo/compose.yaml:277","state":"classical","tls":"1.3","tls_prov":"assumed","via":"AD_ADDR"},{"blockers":[],"client":"frontend","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[{"asset":"session-ids","hop":3,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:44 GetCartRequest.user_id"}],"id":"frontend->cart","negotiated":"X25519MLKEM768","port":7070,"protocol":"grpc","prov":"measured","reason":"negotiated X25519MLKEM768","server":"cart","server_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:278","state":"pq","tls":"1.3","tls_prov":"assumed","via":"CART_ADDR"},{"blockers":[],"client":"frontend","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[{"asset":"customer-pii","hop":3,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:232 PlaceOrderRequest.address, :233 email"},{"asset":"order-records","hop":3,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:228 PlaceOrderRequest"},{"asset":"payment-card","hop":3,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:234 PlaceOrderRequest.credit_card"}],"id":"frontend->checkout","negotiated":"X25519MLKEM768","port":5050,"protocol":"grpc","prov":"measured","reason":"negotiated X25519MLKEM768","server":"checkout","server_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:279","state":"pq","tls":"1.3","tls_prov":"assumed","via":"CHECKOUT_ADDR"},{"blockers":[],"client":"frontend","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[],"id":"frontend->currency","negotiated":"X25519MLKEM768","port":7001,"protocol":"grpc","prov":"measured","reason":"negotiated X25519MLKEM768","server":"currency","server_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:280","state":"pq","tls":"1.3","tls_prov":"assumed","via":"CURRENCY_ADDR"},{"blockers":[],"client":"frontend","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[{"asset":"catalog-data","hop":3,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:93 GetProductRequest"}],"id":"frontend->product-catalog","negotiated":"X25519MLKEM768","port":3550,"protocol":"grpc","prov":"measured","reason":"negotiated X25519MLKEM768","server":"product-catalog","server_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:281","state":"pq","tls":"1.3","tls_prov":"assumed","via":"PRODUCT_CATALOG_ADDR"},{"blockers":[{"side":"server","task":"upg:recommendation"}],"client":"frontend","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_pq":true,"encrypted_as_shipped":false,"fallback":true,"flows":[{"asset":"session-ids","hop":3,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:61 ListRecommendationsRequest.user_id"}],"id":"frontend->recommendation","negotiated":"X25519","port":9001,"protocol":"grpc","prov":"measured","reason":"server library has no PQ group","server":"recommendation","server_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"server_pq":false,"source":"data/raw/otel-demo/compose.yaml:282","state":"classical","tls":"1.3","tls_prov":"assumed","via":"RECOMMENDATION_ADDR"},{"blockers":[],"client":"frontend","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[{"asset":"customer-pii","hop":3,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:113 GetQuoteRequest.address"}],"id":"frontend->shipping","negotiated":"X25519MLKEM768","port":50050,"protocol":"http","prov":"measured","reason":"negotiated X25519MLKEM768","server":"shipping","server_groups":["X25519MLKEM768","secp384r1","X25519","secp256r1"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:283","state":"pq","tls":"1.3","tls_prov":"assumed","via":"SHIPPING_ADDR"},{"blockers":[{"side":"client","task":"cfg:frontend-proxy"}],"client":"frontend-proxy","client_groups":["X25519","secp256r1"],"client_pq":false,"encrypted_as_shipped":false,"fallback":true,"flows":[{"asset":"customer-pii","hop":2,"prov":"assumed","source":"Envoy forwards the browser request to frontend"},{"asset":"payment-card","hop":2,"prov":"assumed","source":"Envoy forwards the browser request to frontend"},{"asset":"session-ids","hop":2,"prov":"assumed","source":"session cookie on every request"}],"id":"frontend-proxy->frontend","negotiated":"X25519","port":null,"protocol":"http","prov":"measured","reason":"client library supports PQ but its active group list omits it","server":"frontend","server_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"server_pq":true,"source":"data/raw/otel-demo/src/frontend-proxy/envoy.tmpl.yaml:208","state":"classical","tls":"1.3","tls_prov":"assumed","via":"envoy cluster frontend"},{"blockers":[{"side":"client","task":"cfg:frontend-proxy"},{"side":"server","task":"upg:load-generator"}],"client":"frontend-proxy","client_groups":["X25519","secp256r1"],"client_pq":false,"encrypted_as_shipped":false,"fallback":true,"flows":[],"id":"frontend-proxy->load-generator","negotiated":"X25519","port":null,"protocol":"http","prov":"measured","reason":"client library supports PQ but its active group list omits it; server library has no PQ group","server":"load-generator","server_groups":["X25519","secp256r1","X448","secp521r1","secp384r1","ffdhe2048","ffdhe3072","ffdhe4096"],"server_pq":false,"source":"data/raw/otel-demo/src/frontend-proxy/envoy.tmpl.yaml:260","state":"classical","tls":"1.3","tls_prov":"assumed","via":"envoy cluster loadgen"},{"blockers":[{"side":"client","task":"upg:load-generator"},{"side":"server","task":"cfg:frontend-proxy"}],"client":"load-generator","client_groups":["X25519","secp256r1","X448","secp521r1","secp384r1","ffdhe2048","ffdhe3072","ffdhe4096"],"client_pq":false,"encrypted_as_shipped":false,"fallback":true,"flows":[{"asset":"customer-pii","hop":1,"prov":"assumed","source":"browser posts the checkout form (frontend API forwards PlaceOrderRequest)"},{"asset":"payment-card","hop":1,"prov":"assumed","source":"browser posts the checkout form"},{"asset":"session-ids","hop":1,"prov":"assumed","source":"session cookie on every request"}],"id":"load-generator->frontend-proxy","negotiated":"X25519","port":8080,"protocol":"http","prov":"measured","reason":"client library has no PQ group; server library supports PQ but its active group list omits it","server":"frontend-proxy","server_groups":["X25519","secp256r1"],"server_pq":false,"source":"data/raw/otel-demo/compose.yaml:445","state":"classical","tls":"1.3","tls_prov":"assumed","via":"LOCUST_HOST"},{"blockers":[{"side":"server","task":"cfg:astronomy-db"}],"client":"product-catalog","client_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"client_pq":true,"encrypted_as_shipped":false,"fallback":true,"flows":[{"asset":"catalog-data","hop":5,"prov":"assumed","source":"catalog is stored in astronomy-db"}],"id":"product-catalog->astronomy-db","negotiated":"X25519","port":5432,"protocol":"postgres","prov":"measured","reason":"server library supports PQ but its active group list omits it","server":"astronomy-db","server_groups":["X25519","secp256r1"],"server_pq":false,"source":"data/raw/otel-demo/compose.yaml:553","state":"classical","tls":"1.3","tls_prov":"assumed","via":"DB_CONNECTION_STRING"},{"blockers":[{"side":"client","task":"upg:recommendation"}],"client":"recommendation","client_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"client_pq":false,"encrypted_as_shipped":false,"fallback":true,"flows":[{"asset":"catalog-data","hop":4,"prov":"measured","source":"data/raw/otel-demo/pb/demo.proto:93"}],"id":"recommendation->product-catalog","negotiated":"X25519","port":3550,"protocol":"grpc","prov":"measured","reason":"client library has no PQ group","server":"product-catalog","server_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:627","state":"classical","tls":"1.3","tls_prov":"assumed","via":"PRODUCT_CATALOG_ADDR"},{"blockers":[],"client":"shipping","client_groups":["X25519MLKEM768","secp384r1","X25519","secp256r1"],"client_pq":true,"encrypted_as_shipped":false,"fallback":false,"flows":[],"id":"shipping->quote","negotiated":"X25519MLKEM768","port":8090,"protocol":"http","prov":"measured","reason":"negotiated X25519MLKEM768","server":"quote","server_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"server_pq":true,"source":"data/raw/otel-demo/compose.yaml:674","state":"pq","tls":"1.3","tls_prov":"assumed","via":"QUOTE_ADDR"}],"evidence":[{"agrees":true,"case":"as modelled","connection":"accounting->astronomy-db","negotiated":"X25519","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"classical"},{"agrees":true,"case":"client pq_strict","connection":"accounting->astronomy-db","negotiated":null,"openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"broken"},{"agrees":true,"case":"as modelled","connection":"accounting->kafka","negotiated":"X25519","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"classical"},{"agrees":true,"case":"client pq_strict","connection":"accounting->kafka","negotiated":null,"openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"broken"},{"agrees":true,"case":"as modelled","connection":"cart->valkey-cart","negotiated":"X25519MLKEM768","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"pq"},{"agrees":true,"case":"as modelled","connection":"checkout->cart","negotiated":"X25519MLKEM768","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"pq"},{"agrees":true,"case":"as modelled","connection":"checkout->currency","negotiated":"X25519MLKEM768","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"pq"},{"agrees":true,"case":"as modelled","connection":"checkout->kafka","negotiated":"X25519","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"classical"},{"agrees":true,"case":"client pq_strict","connection":"checkout->kafka","negotiated":null,"openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"broken"},{"agrees":true,"case":"as modelled","connection":"fraud-detection->kafka","negotiated":"X25519","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"classical"},{"agrees":true,"case":"as modelled","connection":"frontend->ad","negotiated":"X25519","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"classical"},{"agrees":true,"case":"client pq_strict","connection":"frontend->ad","negotiated":null,"openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"broken"},{"agrees":true,"case":"as modelled","connection":"frontend->recommendation","negotiated":"X25519","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"classical"},{"agrees":true,"case":"client pq_strict","connection":"frontend->recommendation","negotiated":null,"openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"broken"},{"agrees":true,"case":"as modelled","connection":"frontend-proxy->frontend","negotiated":"X25519","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"classical"},{"agrees":true,"case":"as modelled","connection":"frontend-proxy->load-generator","negotiated":"X25519","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"classical"},{"agrees":true,"case":"as modelled","connection":"load-generator->frontend-proxy","negotiated":"X25519","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"classical"},{"agrees":true,"case":"as modelled","connection":"product-catalog->astronomy-db","negotiated":"X25519","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"classical"},{"agrees":true,"case":"client pq_strict","connection":"product-catalog->astronomy-db","negotiated":null,"openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"broken"},{"agrees":true,"case":"as modelled","connection":"recommendation->product-catalog","negotiated":"X25519","openssl":"OpenSSL 4.0.3 29 Sep 2026 (Library: OpenSSL 4.0.3 29 Sep 2026)","state":"classical"}],"fallback":[{"assets":["session-ids","payment-card","customer-pii"],"client":"frontend-proxy","client_groups":["X25519","secp256r1"],"client_lib":"BoringSSL (Envoy) envoy 1.40","client_pq":false,"connection":"frontend-proxy->frontend","fix":["cfg:frontend-proxy"],"negotiated":"X25519","protocol":"http","reason":"client library supports PQ but its active group list omits it","server":"frontend","server_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"server_lib":"OpenSSL 3.5","server_pq":true},{"assets":["session-ids","payment-card","customer-pii"],"client":"load-generator","client_groups":["X25519","secp256r1","X448","secp521r1","secp384r1","ffdhe2048","ffdhe3072","ffdhe4096"],"client_lib":"OpenSSL 3.0","client_pq":false,"connection":"load-generator->frontend-proxy","fix":["cfg:frontend-proxy","upg:load-generator"],"negotiated":"X25519","protocol":"http","reason":"client library has no PQ group; server library supports PQ but its active group list omits it","server":"frontend-proxy","server_groups":["X25519","secp256r1"],"server_lib":"BoringSSL (Envoy) envoy 1.40","server_pq":false},{"assets":["order-records","customer-pii"],"client":"accounting","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_lib":"OpenSSL 3.5","client_pq":true,"connection":"accounting->astronomy-db","fix":["cfg:astronomy-db"],"negotiated":"X25519","protocol":"postgres","reason":"server library supports PQ but its active group list omits it","server":"astronomy-db","server_groups":["X25519","secp256r1"],"server_lib":"OpenSSL 3.5","server_pq":false},{"assets":["order-records","customer-pii"],"client":"accounting","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_lib":"OpenSSL 3.5","client_pq":true,"connection":"accounting->kafka","fix":["upg:kafka"],"negotiated":"X25519","protocol":"kafka","reason":"server library has no PQ group","server":"kafka","server_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"server_lib":"Java JSSE 25","server_pq":false},{"assets":["order-records","customer-pii"],"client":"checkout","client_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"client_lib":"Go crypto/tls 1.27","client_pq":true,"connection":"checkout->kafka","fix":["upg:kafka"],"negotiated":"X25519","protocol":"kafka","reason":"server library has no PQ group","server":"kafka","server_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"server_lib":"Java JSSE 25","server_pq":false},{"assets":["session-ids"],"client":"frontend","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_lib":"OpenSSL 3.5","client_pq":true,"connection":"frontend->recommendation","fix":["upg:recommendation"],"negotiated":"X25519","protocol":"grpc","reason":"server library has no PQ group","server":"recommendation","server_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"server_lib":"Java JSSE 24","server_pq":false},{"assets":["catalog-data"],"client":"product-catalog","client_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"client_lib":"Go crypto/tls 1.27","client_pq":true,"connection":"product-catalog->astronomy-db","fix":["cfg:astronomy-db"],"negotiated":"X25519","protocol":"postgres","reason":"server library supports PQ but its active group list omits it","server":"astronomy-db","server_groups":["X25519","secp256r1"],"server_lib":"OpenSSL 3.5","server_pq":false},{"assets":["catalog-data"],"client":"recommendation","client_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"client_lib":"Java JSSE 24","client_pq":false,"connection":"recommendation->product-catalog","fix":["upg:recommendation"],"negotiated":"X25519","protocol":"grpc","reason":"client library has no PQ group","server":"product-catalog","server_groups":["X25519MLKEM768","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","secp256r1","secp384r1","secp521r1"],"server_lib":"Go crypto/tls 1.27","server_pq":true},{"assets":[],"client":"frontend","client_groups":["X25519MLKEM768","X25519","secp256r1","X448","secp384r1","secp521r1","ffdhe2048","ffdhe3072"],"client_lib":"OpenSSL 3.5","client_pq":true,"connection":"frontend->ad","fix":["upg:ad"],"negotiated":"X25519","protocol":"grpc","reason":"server library has no PQ group","server":"ad","server_groups":["X25519","secp256r1","secp384r1","secp521r1","X448","ffdhe2048","ffdhe3072","ffdhe4096"],"server_lib":"Java JSSE 24","server_pq":false},{"assets":[],"client":"frontend-proxy","client_groups":["X25519","secp256r1"],"client_lib":"BoringSSL (Envoy) envoy 1.40","client_pq":false,"connection":"frontend-proxy->load-generator","fix":["upg:load-generator","cfg:frontend-proxy"],"negotiated":"X25519","protocol":"http","reason":"client library supports PQ but its active group list omits it; server library has no PQ group","server":"load-generator","server_groups":["X25519","secp256r1","X448","secp521r1","secp384r1","ffdhe2048","ffdhe3072","ffdhe4096"],"server_lib":"OpenSSL 3.0","server_pq":false}],"meta":{"base_year":2026,"counts":{"Connection":24,"CryptoAsset":1359,"DataAsset":5,"Evidence":20,"Group":14,"Runtime":19,"Service":18,"Task":11,"TlsLib":9},"graph_fingerprint":"a94f23adce3210fe","nist":{"deprecated_after":2030,"disallowed_after":2035,"pdf":"https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf","pq_key_establishment_by":"2030-12-31","pq_signatures_by":"2031-12-31","published":"2026-10","quote":"NIST will deprecate quantum-vulnerable public-key cryptography after 2030 and disallow its use under NIST standards and guidelines after 2035.","status":"final","url":"https://csrc.nist.gov/pubs/ir/8547/final","verified":true},"shipped":{"n":24,"plain":24},"store":"store/mosca.rl","z_default":2033,"z_presets":[2030,2033,2035]},"services":[{"crypto_after_2030":1188,"crypto_assets":8064,"crypto_qv":6720,"image":"mcr.microsoft.com/dotnet/aspnet:11.0.0@sha256:ca396ece3f2a2e62c7a03f1d7d710b8bc7e8c9dea5597d091178d9f5bfca13f0","language":".NET","lib":"OpenSSL 3.5","lib_id":"openssl-3.5","lib_source":"https://github.com/openssl/openssl/blob/openssl-3.5/ssl/t1_lib.c#L204","lib_verified":true,"name":"accounting","override_source":"","policy":"default","prov":"measured","runtime":"dotnet 11","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/accounting/Dockerfile:36; https://launchpad.net/ubuntu/resolute/+source/openssl; https://github.com/dotnet/dotnet-docker/blob/main/README.aspnet.md","source":"data/raw/otel-demo/src/accounting/Dockerfile:36"},{"crypto_after_2030":1416,"crypto_assets":10521,"crypto_qv":8765,"image":"docker.io/library/eclipse-temurin:24.0.2_12-jre@sha256:8cb2387a28af84cf0db0948d9c67d4480192f4e567027a3963f145d218e8b4f2","language":"Java/Kotlin","lib":"Java JSSE 24","lib_id":"jsse-24","lib_source":"https://openjdk.org/jeps/527","lib_verified":true,"name":"ad","override_source":"","policy":"default","prov":"measured","runtime":"java 24","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/ad/Dockerfile:22","source":"data/raw/otel-demo/src/ad/Dockerfile:22"},{"crypto_after_2030":6,"crypto_assets":43,"crypto_qv":33,"image":"postgres:19.0","language":"PostgreSQL","lib":"OpenSSL 3.5","lib_id":"openssl-3.5","lib_source":"https://github.com/openssl/openssl/blob/openssl-3.5/ssl/t1_lib.c#L204","lib_verified":true,"name":"astronomy-db","override_source":"https://www.postgresql.org/docs/19/runtime-config-connection.html","policy":"default","prov":"measured","runtime":"postgres 19.0","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/compose.yaml:800; https://tracker.debian.org/pkg/openssl; https://github.com/docker-library/official-images/blob/master/library/postgres","source":"data/raw/otel-demo/compose.yaml:800"},{"crypto_after_2030":420,"crypto_assets":2872,"crypto_qv":2400,"image":"mcr.microsoft.com/dotnet/runtime-deps:11.0.0-alpine3.24@sha256:5597d4a0c9ea3fb84fc210333013d761fc350d5925fc9042f62992675e15b58b","language":".NET","lib":"OpenSSL 3.5","lib_id":"openssl-3.5","lib_source":"https://github.com/openssl/openssl/blob/openssl-3.5/ssl/t1_lib.c#L204","lib_verified":true,"name":"cart","override_source":"","policy":"default","prov":"measured","runtime":"dotnet 11","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/cart/src/Dockerfile:45; https://pkgs.alpinelinux.org/packages?name=openssl&branch=v3.24","source":"data/raw/otel-demo/src/cart/src/Dockerfile:45"},{"crypto_after_2030":124,"crypto_assets":900,"crypto_qv":750,"image":"gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab","language":"Go","lib":"Go crypto/tls 1.27","lib_id":"go-crypto-tls-1.27","lib_source":"https://github.com/golang/go/blob/go1.27.4/src/crypto/tls/defaults.go#L23-L42","lib_verified":true,"name":"checkout","override_source":"","policy":"default","prov":"measured","runtime":"go 1.27.4","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/checkout/Dockerfile:24; builder docker.io/library/golang:1.27.4-bookworm","source":"data/raw/otel-demo/src/checkout/Dockerfile:24"},{"crypto_after_2030":420,"crypto_assets":2872,"crypto_qv":2400,"image":"docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf","language":"C++ (gRPC)","lib":"OpenSSL 3.5","lib_id":"openssl-3.5","lib_source":"https://github.com/openssl/openssl/blob/openssl-3.5/ssl/t1_lib.c#L204","lib_verified":true,"name":"currency","override_source":"","policy":"default","prov":"measured","runtime":"cpp-grpc alpine","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/currency/Dockerfile:17; https://pkgs.alpinelinux.org/packages?name=openssl&branch=v3.24; https://github.com/alpinelinux/aports/blob/3.24-stable/community/grpc/APKBUILD","source":"data/raw/otel-demo/src/currency/Dockerfile:17"},{"crypto_after_2030":492,"crypto_assets":3551,"crypto_qv":2948,"image":"docker.io/library/ruby:4.0.5-alpine3.22@sha256:fae3127404cb61d6897d7eed08e65ec7ccc96ba0542dc7c44712efa9b2ef78f0","language":"Ruby","lib":"OpenSSL 3.5","lib_id":"openssl-3.5","lib_source":"https://github.com/openssl/openssl/blob/openssl-3.5/ssl/t1_lib.c#L204","lib_verified":true,"name":"email","override_source":"","policy":"default","prov":"measured","runtime":"ruby 4.0.5","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/email/Dockerfile:14; https://pkgs.alpinelinux.org/packages?name=openssl&branch=v3.22","source":"data/raw/otel-demo/src/email/Dockerfile:14"},{"crypto_after_2030":109,"crypto_assets":855,"crypto_qv":710,"image":"gcr.io/distroless/java17-debian12:nonroot@sha256:06484c2a9dcc9070aeafbc0fe752cb9f73bc0cea5c311f6a516e9010061998ad","language":"Java/Kotlin","lib":"Java JSSE 17","lib_id":"jsse-17","lib_source":"https://openjdk.org/jeps/527","lib_verified":true,"name":"fraud-detection","override_source":"","policy":"default","prov":"measured","runtime":"java 17","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/fraud-detection/Dockerfile:26","source":"data/raw/otel-demo/src/fraud-detection/Dockerfile:26"},{"crypto_after_2030":123,"crypto_assets":888,"crypto_qv":740,"image":"gcr.io/distroless/nodejs26-debian13:nonroot@sha256:a84242e747fbb5aaaa0180c273b6f7130ca34b3300082192ef58eea96089eb3c","language":"TypeScript/Node","lib":"OpenSSL 3.5","lib_id":"openssl-3.5","lib_source":"https://github.com/openssl/openssl/blob/openssl-3.5/ssl/t1_lib.c#L204","lib_verified":true,"name":"frontend","override_source":"","policy":"default","prov":"measured","runtime":"node 26","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/frontend/Dockerfile:51; https://nodejs.org/dist/index.json","source":"data/raw/otel-demo/src/frontend/Dockerfile:51"},{"crypto_after_2030":1070,"crypto_assets":7200,"crypto_qv":6000,"image":"envoyproxy/envoy:v1.40.2@sha256:8de97e654644827d62afdbf7e1d3dc9fee01a8690d410dd1c63a30dc6b6cecbb","language":"C++ (Envoy)","lib":"BoringSSL (Envoy) envoy 1.40","lib_id":"boringssl-envoy-1.40","lib_source":"https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto","lib_verified":true,"name":"frontend-proxy","override_source":"https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto","policy":"default","prov":"measured","runtime":"envoy 1.40.2","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/frontend-proxy/Dockerfile:4","source":"data/raw/otel-demo/src/frontend-proxy/Dockerfile:4"},{"crypto_after_2030":972,"crypto_assets":6575,"crypto_qv":5485,"image":"apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f","language":"Java (Kafka)","lib":"Java JSSE 25","lib_id":"jsse-25","lib_source":"https://openjdk.org/jeps/527","lib_verified":true,"name":"kafka","override_source":"","policy":"default","prov":"measured","runtime":"java 25","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/kafka/Dockerfile:5; https://github.com/apache/kafka/blob/4.4.0/docker/jvm/Dockerfile#L52","source":"data/raw/otel-demo/src/kafka/Dockerfile:5"},{"crypto_after_2030":1583,"crypto_assets":11376,"crypto_qv":9480,"image":"docker.io/library/python:3.15.2-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c","language":"Python","lib":"OpenSSL 3.0","lib_id":"openssl-3.0","lib_source":"https://github.com/openssl/openssl/blob/openssl-3.0/ssl/t1_lib.c#L196","lib_verified":true,"name":"load-generator","override_source":"","policy":"default","prov":"measured","runtime":"python 3.15.2","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/load-generator/Dockerfile:5; https://tracker.debian.org/pkg/openssl","source":"data/raw/otel-demo/src/load-generator/Dockerfile:5"},{"crypto_after_2030":123,"crypto_assets":888,"crypto_qv":740,"image":"gcr.io/distroless/nodejs24-debian13:nonroot@sha256:675c532423b908f9e56f9d60a4e62309b63cd2a3175acb90a46b96f7ee68e121","language":"TypeScript/Node","lib":"OpenSSL 3.5","lib_id":"openssl-3.5","lib_source":"https://github.com/openssl/openssl/blob/openssl-3.5/ssl/t1_lib.c#L204","lib_verified":true,"name":"payment","override_source":"","policy":"default","prov":"measured","runtime":"node 24","runtime_prov":"computed","runtime_source":"data/raw/otel-demo/src/payment/Dockerfile:16; https://nodejs.org/dist/index.json","source":"data/raw/otel-demo/src/payment/Dockerfile:16"},{"crypto_after_2030":124,"crypto_assets":900,"crypto_qv":750,"image":"gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab","language":"Go","lib":"Go crypto/tls 1.27","lib_id":"go-crypto-tls-1.27","lib_source":"https://github.com/golang/go/blob/go1.27.4/src/crypto/tls/defaults.go#L23-L42","lib_verified":true,"name":"product-catalog","override_source":"","policy":"default","prov":"measured","runtime":"go 1.27.4","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/checkout/Dockerfile:24; builder docker.io/library/golang:1.27.4-bookworm","source":"data/raw/otel-demo/src/product-catalog/Dockerfile:24"},{"crypto_after_2030":945,"crypto_assets":6416,"crypto_qv":5350,"image":"docker.io/library/php:8.5.13-cli-alpine3.24@sha256:b9d7db51a2b83c41420ba04de0b90e6078d4b6440e5cc480fc4dc51b18e0b6db","language":"PHP","lib":"OpenSSL 3.5","lib_id":"openssl-3.5","lib_source":"https://github.com/openssl/openssl/blob/openssl-3.5/ssl/t1_lib.c#L204","lib_verified":true,"name":"quote","override_source":"","policy":"default","prov":"measured","runtime":"php 8.5.13","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/quote/Dockerfile:21; https://pkgs.alpinelinux.org/packages?name=openssl&branch=v3.24","source":"data/raw/otel-demo/src/quote/Dockerfile:21"},{"crypto_after_2030":1416,"crypto_assets":10521,"crypto_qv":8765,"image":"docker.io/library/eclipse-temurin:24.0.2_12-jre@sha256:8cb2387a28af84cf0db0948d9c67d4480192f4e567027a3963f145d218e8b4f2","language":"Java/Kotlin","lib":"Java JSSE 24","lib_id":"jsse-24","lib_source":"https://openjdk.org/jeps/527","lib_verified":true,"name":"recommendation","override_source":"","policy":"default","prov":"measured","runtime":"java 24","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/src/ad/Dockerfile:22","source":"data/raw/otel-demo/src/recommendation/Dockerfile:20"},{"crypto_after_2030":123,"crypto_assets":888,"crypto_qv":740,"image":"gcr.io/distroless/cc-debian13:nonroot@sha256:29ee70762214fe8190cea04ef1c0a84a8365879e047ce8f911ae5a5ab2355fa2","language":"Rust","lib":"rustls (aws-lc-rs provider) 0.23.48","lib_id":"rustls-0.23-aws-lc-rs","lib_source":"https://github.com/rustls/rustls/releases/tag/v%2F0.23.48","lib_verified":true,"name":"shipping","override_source":"","policy":"default","prov":"measured","runtime":"rust 1.100.0","runtime_prov":"assumed","runtime_source":"data/raw/otel-demo/src/shipping/Dockerfile:38; data/raw/otel-demo/src/shipping/Cargo.toml (awc without TLS features)","source":"data/raw/otel-demo/src/shipping/Dockerfile:38"},{"crypto_after_2030":420,"crypto_assets":2872,"crypto_qv":2400,"image":"ghcr.io/valkey-io/valkey:9.2.1-alpine3.24","language":"Valkey","lib":"OpenSSL 3.5","lib_id":"openssl-3.5","lib_source":"https://github.com/openssl/openssl/blob/openssl-3.5/ssl/t1_lib.c#L204","lib_verified":true,"name":"valkey-cart","override_source":"","policy":"default","prov":"measured","runtime":"valkey 9.2.1","runtime_prov":"measured","runtime_source":"data/raw/otel-demo/compose.yaml:824; https://pkgs.alpinelinux.org/packages?name=openssl&branch=v3.24","source":"data/raw/otel-demo/compose.yaml:824"}],"tasks":[{"applied":false,"blocks":["accounting->astronomy-db","product-catalog->astronomy-db"],"coupled":[],"critical_path":{"chain":["cfg:astronomy-db"],"y":0.25},"description":"astronomy-db: add X25519MLKEM768 to ssl_groups","effort_years":0.25,"id":"cfg:astronomy-db","kind":"config_change","owner":null,"prov":"computed","requires":[],"sets_policy":"hybrid","status":"todo","target":"astronomy-db","terminal":true,"upgrade_to":null},{"applied":false,"blocks":["load-generator->frontend-proxy","frontend-proxy->frontend","frontend-proxy->load-generator"],"coupled":["upg:load-generator"],"critical_path":{"chain":["cfg:frontend-proxy"],"y":0.25},"description":"frontend-proxy: add X25519MLKEM768 to ecdh_curves","effort_years":0.25,"id":"cfg:frontend-proxy","kind":"config_change","owner":null,"prov":"computed","requires":[],"sets_policy":"hybrid","status":"todo","target":"frontend-proxy","terminal":true,"upgrade_to":null},{"applied":false,"blocks":[],"coupled":[],"critical_path":{"chain":["tool:ad"],"y":0.5},"description":"ad: builder eclipse-temurin:24.0.2_12-jdk -> JDK 27 toolchain","effort_years":0.5,"id":"tool:ad","kind":"build_toolchain_upgrade","owner":null,"prov":"computed","requires":[],"sets_policy":null,"status":"todo","target":"ad","terminal":false,"upgrade_to":null},{"applied":false,"blocks":[],"coupled":[],"critical_path":{"chain":["tool:fraud-detection"],"y":0.5},"description":"fraud-detection: builder gradle:9.9.2-jdk17-corretto -> JDK 27 toolchain","effort_years":0.5,"id":"tool:fraud-detection","kind":"build_toolchain_upgrade","owner":null,"prov":"computed","requires":[],"sets_policy":null,"status":"todo","target":"fraud-detection","terminal":false,"upgrade_to":null},{"applied":false,"blocks":[],"coupled":[],"critical_path":{"chain":["tool:recommendation"],"y":0.5},"description":"recommendation: builder eclipse-temurin:24.0.2_12-jdk -> JDK 27 toolchain","effort_years":0.5,"id":"tool:recommendation","kind":"build_toolchain_upgrade","owner":null,"prov":"computed","requires":[],"sets_policy":null,"status":"todo","target":"recommendation","terminal":false,"upgrade_to":null},{"applied":false,"blocks":["frontend->ad"],"coupled":[],"critical_path":{"chain":["upg:ad","tool:ad"],"y":1.5},"description":"ad: JDK 24 -> 27 (JEP 527 hybrid TLS)","effort_years":1.0,"id":"upg:ad","kind":"runtime_major_upgrade","owner":null,"prov":"computed","requires":["tool:ad"],"sets_policy":null,"status":"todo","target":"ad","terminal":true,"upgrade_to":"java-27"},{"applied":false,"blocks":["fraud-detection->kafka"],"coupled":["upg:kafka"],"critical_path":{"chain":["upg:fraud-detection","tool:fraud-detection"],"y":1.5},"description":"fraud-detection: JDK 17 -> 27 (JEP 527 hybrid TLS)","effort_years":1.0,"id":"upg:fraud-detection","kind":"runtime_major_upgrade","owner":null,"prov":"computed","requires":["tool:fraud-detection"],"sets_policy":null,"status":"todo","target":"fraud-detection","terminal":true,"upgrade_to":"java-27"},{"applied":false,"blocks":["accounting->kafka","checkout->kafka","fraud-detection->kafka"],"coupled":["upg:fraud-detection"],"critical_path":{"chain":["upg:kafka","vendor:kafka-image-jdk27"],"y":2.0},"description":"kafka: rebuild broker image on JRE 27 (JEP 527 hybrid TLS)","effort_years":0.5,"id":"upg:kafka","kind":"image_rebuild","owner":null,"prov":"computed","requires":["vendor:kafka-image-jdk27"],"sets_policy":null,"status":"todo","target":"kafka","terminal":true,"upgrade_to":"java-27@kafka-4.4.0"},{"applied":false,"blocks":["frontend-proxy->load-generator","load-generator->frontend-proxy"],"coupled":["cfg:frontend-proxy"],"critical_path":{"chain":["upg:load-generator"],"y":0.5},"description":"load-generator: base image bookworm -> trixie (OpenSSL 3.0 -> 3.5)","effort_years":0.5,"id":"upg:load-generator","kind":"base_image_upgrade","owner":null,"prov":"computed","requires":[],"sets_policy":null,"status":"todo","target":"load-generator","terminal":true,"upgrade_to":"python-3.15.2@debian-13"},{"applied":false,"blocks":["frontend->recommendation","recommendation->product-catalog"],"coupled":[],"critical_path":{"chain":["upg:recommendation","tool:recommendation"],"y":1.5},"description":"recommendation: JDK 24 -> 27 (JEP 527 hybrid TLS)","effort_years":1.0,"id":"upg:recommendation","kind":"runtime_major_upgrade","owner":null,"prov":"computed","requires":["tool:recommendation"],"sets_policy":null,"status":"todo","target":"recommendation","terminal":true,"upgrade_to":"java-27"},{"applied":false,"blocks":[],"coupled":[],"critical_path":{"chain":["vendor:kafka-image-jdk27"],"y":1.5},"description":"Apache Kafka publishes / certifies an image on JRE 27+ (official image ships Temurin 25)","effort_years":1.5,"id":"vendor:kafka-image-jdk27","kind":"vendor_wait","owner":null,"prov":"assumed","requires":[],"sets_policy":null,"status":"todo","target":null,"terminal":false,"upgrade_to":null}],"waves":{"finish":2029.5,"nist":{"deprecated_after":2030,"disallowed_after":2035,"pq_key_establishment_by":"2030-12-31","source":"https://csrc.nist.gov/pubs/ir/8547/final"},"waves":[{"after_deprecation":false,"after_disallowed":false,"after_key_establishment_deadline":false,"end":2028.5,"start":2027.0,"tasks":[{"effort_years":0.25,"id":"cfg:astronomy-db","kind":"config_change"},{"effort_years":0.25,"id":"cfg:frontend-proxy","kind":"config_change"},{"effort_years":0.5,"id":"tool:ad","kind":"build_toolchain_upgrade"},{"effort_years":0.5,"id":"tool:fraud-detection","kind":"build_toolchain_upgrade"},{"effort_years":0.5,"id":"tool:recommendation","kind":"build_toolchain_upgrade"},{"effort_years":0.5,"id":"upg:load-generator","kind":"base_image_upgrade"},{"effort_years":1.5,"id":"vendor:kafka-image-jdk27","kind":"vendor_wait"}],"wave":1},{"after_deprecation":false,"after_disallowed":false,"after_key_establishment_deadline":false,"end":2029.5,"start":2028.5,"tasks":[{"effort_years":1.0,"id":"upg:ad","kind":"runtime_major_upgrade"},{"effort_years":1.0,"id":"upg:fraud-detection","kind":"runtime_major_upgrade"},{"effort_years":0.5,"id":"upg:kafka","kind":"image_rebuild"},{"effort_years":1.0,"id":"upg:recommendation","kind":"runtime_major_upgrade"}],"wave":2}]}};
+{
+const $ = (s, r = document) => r.querySelector(s);
+if (!D) { $("#headline").textContent = "No snapshot embedded: run make explorer."; }
+else {
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pv = p => `<span class="pv ${esc(p)}">${esc(p)}</span>`;
+const n2 = v => String(Number(Number(v).toFixed(2)));
+const yrs = v => `${n2(v)} ${Math.abs(v) === 1 ? "year" : "years"}`;
+const PQ = g => /MLKEM|ML-KEM|Kyber/i.test(g);
+const NS = "http://www.w3.org/2000/svg";
+const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const go = id => document.getElementById(id).scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+
+const conns = D.connections, byId = Object.fromEntries(conns.map(c => [c.id, c]));
+const svcs = Object.fromEntries(D.services.map(s => [s.name, s]));
+const tasks = Object.fromEntries(D.tasks.map(t => [t.id, t]));
+const evid = {}; D.evidence.forEach(e => (evid[e.connection] ||= []).push(e));
+const agree = D.evidence.filter(e => e.agrees).length;
+const S = { z: String(D.meta.z_default), tab: "fix", asset: null, sel: null, whatif: null, hs: null };
+
+const cand = () => S.whatif ? D.by_z[S.z].q3.counterfactual.find(c => c.label === S.whatif) || null : null;
+const pqSet = () => { const c = cand(); return c ? new Set(c.connections_now_pq) : null; };
+const kind = (c, set) => (set && set.has(c.id)) || c.state === "pq" ? "pq" : c.state === "broken" ? "br" : c.fallback ? "fb" : "cl";
+const kindLabel = { pq: "post-quantum", fb: "silent fallback", cl: "classical", br: "broken" };
+function rows() {
+  const q1 = D.by_z[S.z].q1, c = cand();
+  return q1.rows.map(r => {
+    if (!c) return { ...r, ex: r.exposure, yv: r.y || 0 };
+    const after = c.after[r.asset];
+    return { ...r, ex: after, yv: after == null ? 0 : after + q1.z - r.x, was: r.exposure };
+  });
+}
+
+// ---------- hero ----------
+function renderHero() {
+  const R = rows(), c = cand(), q3 = D.by_z[S.z].q3, best = q3.counterfactual[0];
+  const top = R.filter(r => r.ex != null && r.ex > 0).sort((a, b) => b.ex - a.ex)[0];
+  $("#headline").innerHTML = top
+    ? `${esc(D.assets[top.asset].description)} must stay secret <span class="r">${esc(yrs(top.ex))}</span> after a quantum computer can read it.`
+    : `With quantum day in ${esc(S.z)}${c ? " and this fix in place" : ""}, no data here outlives its secrecy.`;
+  const note = $("#wfnote");
+  if (c) { note.innerHTML = `<span>Showing the what-if <b class="mono">${esc(c.label)}</b>, rolled back in the store.</span><button class="btn btn-sm ghost" type="button" id="wf-clear2">Back to today</button>`; note.classList.add("on"); $("#wf-clear2").onclick = () => setWhatif(null); }
+  else note.classList.remove("on");
+  $("#zseg").innerHTML = D.meta.z_presets.map(z => `<button type="button" aria-pressed="${String(z) === S.z}" data-z="${z}">${z}</button>`).join("");
+  $("#zseg").querySelectorAll("button").forEach(b => b.onclick = () => { S.z = b.dataset.z; renderAll(); });
+  const atRisk = R.filter(r => r.ex != null && r.ex > 0), total = atRisk.reduce((s, r) => s + r.ex, 0);
+  $("#figs").innerHTML = [
+    [`${D.fallback.length}<small>/${conns.length}</small>`, true, `connections look upgraded but negotiate classical key exchange ${pv("computed")}`],
+    [`${atRisk.length}<small>/${R.length}</small>`, atRisk.length > 0, `data assets readable by a quantum computer while still secret: ${n2(total)} asset-years ${pv("computed")}`],
+    [`${n2(best.removed)}<small>y</small>`, false, `removed by the best fix, <code>${esc(best.label)}</code>. Counting connections picks <code>${esc(q3.top_degree)}</code>, which removes ${n2(q3.degree_choice_removed ?? 0)} ${pv("computed")}`],
+    [`${agree}<small>/${D.evidence.length}</small>`, false, `real OpenSSL handshakes agree with the negotiation model ${pv("measured")}`],
+  ].map(([v, r, l]) => `<div class="fig"><b class="${r ? "r" : ""}">${v}</b><span>${l}</span></div>`).join("");
+}
+
+function renderTimeline() {
+  const q1 = D.by_z[S.z].q1, R = rows(), z = q1.z, y0 = D.meta.base_year, c = cand();
+  const end = Math.max(...R.map(r => r.yv + r.x), z, 10) + 1.5, pct = v => `${Math.max(0, Math.min(100, v / end * 100))}%`;
+  const narrow = $("#timeline").clientWidth < 900, stepT = narrow ? 4 : 2, gapZ = narrow ? 1.9 : 0.9;
+  const ticks = []; for (let t = 0; t <= end; t += stepT) if (Math.abs(t - z) > gapZ) ticks.push(t);
+  let h = `<div class="tl-axis"><div class="tl-ax">${ticks.map(t => `<span style="left:${pct(t)}">${y0 + t}</span>`).join("")}<span class="zl" style="left:${pct(z)}">z ${esc(S.z)}</span></div></div>`;
+  R.forEach(r => {
+    const bad = r.ex != null && r.ex > 0;
+    const note = c ? `after <code>${esc(S.whatif)}</code>` : r.hop ? `y set by <code>${esc(r.hop)}</code> → <code>${esc((r.chain || []).join(" → "))}</code>` : "";
+    h += `<div class="tl-row ${S.asset === r.asset ? "on" : ""}" role="listitem" tabindex="0" data-a="${esc(r.asset)}">
+      <div class="tl-name">${esc(r.asset)}<small>${esc(D.assets[r.asset].description)}</small></div>
+      <div class="tl-val ${bad ? "r" : ""}">${r.ex == null ? "no unsafe hop" : bad ? `+${n2(r.ex)} y` : `${n2(-r.ex)} y spare`}
+        <small>${r.ex == null ? "every hop PQ" : bad ? "at risk" : "safe before z"}${r.was !== undefined && r.was !== r.ex ? ` · was ${r.was == null ? "none" : (r.was > 0 ? "+" : "") + n2(r.was)}` : ""}</small></div>
+      <div class="tl-track"><div class="track">
+        <i class="y" style="left:0;width:${pct(r.yv)}"></i><i class="x" style="left:${pct(r.yv)};width:${pct(r.x)}"></i>
+        <i class="ov" style="left:${pct(z)};width:${bad ? pct(r.ex) : "0%"}"></i><i class="zl" style="left:${pct(z)}"></i>
+      </div><div class="chain">x ${r.x} ${pv("assumed")} + y ${n2(r.yv)} ${pv("computed")} − z ${z} ${pv("assumed")}${note ? " · " + note : ""}</div></div>
+    </div>`;
+  });
+  $("#timeline").innerHTML = h;
+  $("#timeline").querySelectorAll(".tl-row").forEach(el => {
+    const pick = () => { S.tab = "data"; select("asset", el.dataset.a); go("graph"); };
+    el.onclick = pick; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+  });
+  $("#tl-foot").innerHTML = `<span>Top-3 order under every effort ×0.5 / ×1.0 / ×1.5: <b>${D.by_z[S.z].top3_stable ? "stable" : "not stable"}</b> ${pv("computed")}. Efforts and x are assumptions; the order is the finding.</span><span>Click a row to trace that data through the graph.</span>`;
+}
+
+// ---------- the silent-fallback mechanism ----------
+let hsTimer = null;
+function renderHandshake() {
+  // default: the most striking case, a client offering the most PQ groups yet settling for classical, carrying data
+  const strike = x => (x.assets.length ? 100 : 0) + x.client_groups.filter(PQ).length * 10 + x.assets.length;
+  const f = D.fallback.find(x => x.connection === S.hs) || D.fallback.slice().sort((a, b) => strike(b) - strike(a) || a.connection.localeCompare(b.connection))[0];
+  S.hs = f.connection;
+  const c = byId[f.connection], ev = (evid[f.connection] || []).find(e => e.case === "as modelled");
+  const li = g => `<li class="${PQ(g) ? "pq" : ""}" data-g="${esc(g)}">${esc(g)}<em>${PQ(g) ? "post-quantum" : ""}</em></li>`;
+  $("#hs").innerHTML = `
+    <div class="side"><div class="what">Client offers, in order</div><h3>${esc(f.client)}</h3><div class="lib">${esc(f.client_lib)} ${pv("measured")}</div><ul class="gl" id="gl-c">${f.client_groups.map(li).join("")}</ul></div>
+    <div class="mid" aria-live="polite"><svg viewBox="0 0 140 40" aria-hidden="true"><path d="M4 20h126" stroke="var(--line2)" stroke-width="2" stroke-dasharray="4 5"/><path d="M122 12l10 8-10 8" fill="none" stroke="var(--ink)" stroke-width="2"/><circle id="tok" cx="8" cy="20" r="6" fill="var(--red)" style="transition:cx .45s ease"/></svg><div class="res" id="hs-res"></div><small id="hs-sub">first match wins</small></div>
+    <div class="side"><div class="what">Server accepts</div><h3>${esc(f.server)}</h3><div class="lib">${esc(f.server_lib)} ${pv("measured")}</div><ul class="gl" id="gl-s">${f.server_groups.map(li).join("")}</ul></div>
+    <div class="verdict"><h3>${esc(f.connection)} negotiates ${esc(f.negotiated)}</h3><p>${esc(f.reason)}. ${f.assets.length ? `It carries <b>${esc(f.assets.join(", "))}</b>.` : "No modelled data asset crosses it."}</p>
+      <dl><dt>Fix</dt><dd>${f.fix.map(t => tasks[t] ? `<code>${esc(tasks[t].critical_path.chain.join(" → "))}</code> ${n2(tasks[t].critical_path.y)} y` : esc(t)).join("<br>") || "none"} ${pv("assumed")}</dd>
+      <dt>Checked</dt><dd>${ev ? `real OpenSSL handshake negotiated ${esc(ev.negotiated || "nothing")}: ${ev.agrees ? "agrees" : "disagrees"} ${pv("measured")}` : "not in the OpenSSL sample"}</dd>
+      <dt>Found in</dt><dd><code>${esc(c.source)}</code></dd></dl>
+      <div class="vbtns"><button class="btn btn-sm" type="button" id="hs-replay">Replay handshake</button><button class="btn btn-sm ghost" type="button" id="hs-graph">Show in graph</button></div></div>`;
+  $("#picker").innerHTML = `<span>All ${D.fallback.length} silent fallbacks:</span>` + D.fallback.map(x => `<button class="pill" type="button" aria-pressed="${x.connection === S.hs}" data-c="${esc(x.connection)}">${esc(x.connection)}</button>`).join("");
+  $("#picker").querySelectorAll(".pill").forEach(b => b.onclick = () => { S.hs = b.dataset.c; renderHandshake(); });
+  $("#hs-replay").onclick = () => animateHandshake(f);
+  $("#hs-graph").onclick = () => { select("conn", f.connection); go("graph"); };
+  animateHandshake(f);
+}
+function animateHandshake(f) {
+  clearTimeout(hsTimer);
+  const acc = new Set(f.server_groups), items = [...document.querySelectorAll("#gl-c li")], srv = [...document.querySelectorAll("#gl-s li")];
+  const res = $("#hs-res"), sub = $("#hs-sub"), tok = $("#tok");
+  [...items, ...srv].forEach(x => x.className = PQ(x.dataset.g) ? "pq" : "");
+  const hit = items.findIndex(x => acc.has(x.dataset.g));
+  const finish = () => {
+    items.forEach((x, i) => { x.classList.remove("try"); if (i < hit) x.classList.add("no"); });
+    const g = hit >= 0 ? items[hit].dataset.g : null;
+    if (g) { items[hit].classList.add("hit"); srv.find(x => x.dataset.g === g)?.classList.add("hit"); }
+    res.textContent = g || "no common group"; res.className = "res" + (g && PQ(g) ? " ok" : "");
+    sub.textContent = g && !PQ(g) ? "classical: harvestable today" : g ? "post-quantum" : "handshake fails";
+    tok.setAttribute("cx", 126);
+  };
+  if (reduced) return finish();
+  res.textContent = ""; sub.textContent = "first match wins"; tok.setAttribute("cx", 8);
+  let i = 0;
+  const step = () => {
+    items.forEach(x => x.classList.remove("try"));
+    if (i > 0) items[i - 1].classList.add("no");
+    if (i >= hit || hit < 0) return finish();
+    items[i].classList.add("try");
+    tok.setAttribute("cx", 8 + (i + 1) / (hit + 1) * 110);
+    i++; hsTimer = setTimeout(step, 560);
+  };
+  hsTimer = setTimeout(step, 400);
+}
+
+// ---------- graph layout: longest-path layering (client left, server right), barycentre ordering ----------
+const names = Object.keys(svcs).sort();
+const out = Object.fromEntries(names.map(n => [n, []])), inn = Object.fromEntries(names.map(n => [n, []]));
+conns.forEach(c => { out[c.client].push(c.server); inn[c.server].push(c.client); });
+let entry = null, bestHop = 1e9;
+conns.forEach(c => c.flows.forEach(f => { if (f.hop < bestHop) { bestHop = f.hop; entry = c.client; } }));
+const seen = {}, back = new Set();
+const dfs = n => { seen[n] = 1; [...out[n]].sort().forEach(m => { if (seen[m] === 1) back.add(n + "->" + m); else if (!seen[m]) dfs(m); }); seen[n] = 2; };
+[entry, ...names.filter(n => !inn[n].length), ...names].forEach(n => { if (n && !seen[n]) dfs(n); });
+const fwd = conns.filter(c => !back.has(c.id));
+const rank = {}, topo = [];
+{ const deg = Object.fromEntries(names.map(n => [n, 0])); fwd.forEach(c => deg[c.server]++);
+  const q = names.filter(n => !deg[n]); while (q.length) { q.sort(); const n = q.shift(); topo.push(n); fwd.filter(c => c.client === n).forEach(c => { if (!--deg[c.server]) q.push(c.server); }); } }
+topo.forEach(n => { rank[n] = Math.max(0, ...fwd.filter(c => c.server === n).map(c => rank[c.client] + 1)); });
+for (let p = 0; p < 3; p++) topo.slice().reverse().forEach(n => {
+  if (n === entry) return;
+  const ins = fwd.filter(c => c.server === n), outs = fwd.filter(c => c.client === n);
+  if (!ins.length && outs.length) rank[n] = Math.min(...outs.map(c => rank[c.server])) - 1;
+});
+const minR = Math.min(...Object.values(rank)); names.forEach(n => rank[n] -= minR);
+const cols = []; names.forEach(n => (cols[rank[n]] ||= []).push(n)); cols.forEach(c => c.sort());
+const pos = {}; const reidx = () => cols.forEach(col => col.forEach((n, i) => pos[n] = { ...pos[n], i }));
+reidx();
+for (let it = 0; it < 8; it++) {
+  const dir = it % 2 === 0;
+  (dir ? cols : cols.slice().reverse()).forEach(col => {
+    col.forEach(n => {
+      const nb = conns.filter(c => c.client === n || c.server === n).map(c => c.client === n ? c.server : c.client).filter(m => dir ? rank[m] < rank[n] : rank[m] > rank[n]);
+      pos[n].b = nb.length ? nb.reduce((s, m) => s + pos[m].i / Math.max(1, cols[rank[m]].length - 1), 0) / nb.length : pos[n].i / Math.max(1, col.length - 1);
+    });
+    col.sort((a, b) => pos[a].b - pos[b].b || a.localeCompare(b));
+  });
+  reidx();
+}
+const NW = 176, NH = 50, CG = 60, RG = 16, PAD = 24;
+const maxRows = Math.max(...cols.map(c => c.length));
+const W = PAD * 2 + cols.length * NW + (cols.length - 1) * CG, H = PAD * 2 + maxRows * NH + (maxRows - 1) * RG + 30;
+cols.forEach((col, r) => { const top = (H - (col.length * NH + (col.length - 1) * RG)) / 2; col.forEach((n, i) => { pos[n].x = PAD + r * (NW + CG); pos[n].y = top + i * (NH + RG); }); });
+
+const svg = $("#graph-svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+const gE = svgEl("g", {}), gN = svgEl("g", {}); svg.append(gE, gN);
+const edgeEls = {}, nodeEls = {};
+conns.forEach(c => {
+  const a = pos[c.client], b = pos[c.server]; let d;
+  if (rank[c.server] > rank[c.client]) {
+    const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, pts = [[x1, y1]];
+    for (let r = rank[c.client] + 1; r < rank[c.server]; r++) {
+      const col = cols[r], cx = PAD + r * (NW + CG), want = y1 + (y2 - y1) * (r - rank[c.client]) / (rank[c.server] - rank[c.client]);
+      const gaps = [pos[col[0]].y - RG / 2, ...col.map(n => pos[n].y + NH + RG / 2)];
+      const blocked = col.some(n => want > pos[n].y - 4 && want < pos[n].y + NH + 4);
+      const gy = blocked ? gaps.reduce((p, q) => Math.abs(q - want) < Math.abs(p - want) ? q : p) : want;
+      pts.push([cx - 6, gy], [cx + NW + 6, gy]);
+    }
+    pts.push([x2, y2]);
+    d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [px, py] = pts[i - 1], [qx, qy] = pts[i], dx = Math.max(18, (qx - px) / 2);
+      d += py === qy && i % 2 === 0 && i < pts.length - 1 ? ` L${qx},${qy}` : ` C${px + dx},${py} ${qx - dx},${qy} ${qx},${qy}`;
+    }
+  } else {
+    const x1 = a.x + NW / 2 + 10, y1 = a.y + NH, x2 = b.x + NW / 2 - 10, y2 = b.y + NH, dip = Math.max(y1, y2) + 34;
+    d = `M${x1},${y1} C${x1},${dip} ${x2},${dip} ${x2},${y2}`;
+  }
+  const p = svgEl("path", { d, class: "edge", "stroke-width": 1.8 + 1.1 * c.flows.length });
+  const hit = svgEl("path", { d, class: "hit" });
+  const t = svgEl("title", {}); t.textContent = `${c.id}: ${c.negotiated || "no common group"}`; hit.append(t);
+  hit.addEventListener("click", () => select("conn", c.id));
+  gE.append(p, hit); edgeEls[c.id] = p;
+});
+const stackClass = n => conns.some(c => (c.client === n && c.client_pq) || (c.server === n && c.server_pq)) ? "st-pq" : svcs[n].override_source ? "st-cfg" : "st-no";
+names.forEach(n => {
+  const s = svcs[n], p = pos[n];
+  const g = svgEl("g", { class: "node", transform: `translate(${p.x},${p.y})`, tabindex: 0, role: "button", "aria-label": `service ${n}, ${s.lib}` });
+  g.append(svgEl("rect", { class: "box", width: NW, height: NH, rx: 10 }));
+  g.append(svgEl("circle", { cx: NW - 14, cy: 15, r: stackClass(n) === "st-cfg" ? 4 : 5, class: stackClass(n) }));
+  const t1 = svgEl("text", { x: 12, y: 21 }); t1.textContent = n;
+  const t2 = svgEl("text", { x: 12, y: 39, class: "sub" }); t2.textContent = s.lib.length > 23 ? s.lib.slice(0, 22) + "…" : s.lib;
+  g.append(t1, t2);
+  g.addEventListener("click", () => select("svc", n));
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select("svc", n); } });
+  gN.append(g); nodeEls[n] = g;
+});
+
+function paintGraph(flips) {
+  const set = pqSet();
+  const inAsset = S.asset ? new Set(conns.filter(c => c.flows.some(f => f.asset === S.asset)).map(c => c.id)) : null;
+  const crit = S.asset && !set ? (D.by_z[S.z].q1.rows.find(r => r.asset === S.asset) || {}).hop : null;
+  conns.forEach(c => {
+    const sel = (S.sel && S.sel.type === "conn" && S.sel.id === c.id) || crit === c.id;
+    edgeEls[c.id].setAttribute("class", `edge ${kind(c, set)}${inAsset && !inAsset.has(c.id) ? " dim" : ""}${sel ? " sel" : ""}${flips && flips.has(c.id) ? " flip" : ""}`);
+  });
+  names.forEach(n => {
+    const on = !inAsset || conns.some(c => inAsset.has(c.id) && (c.client === n || c.server === n));
+    nodeEls[n].setAttribute("class", `node${on ? "" : " dim"}${S.sel && S.sel.type === "svc" && S.sel.id === n ? " sel" : ""}`);
+  });
+  const notpq = conns.filter(c => kind(c, set) !== "pq").length;
+  $("#graph-title").textContent = set ? `After this fix, ${notpq} of ${conns.length} hops still negotiate classical key exchange.` : `${notpq} of ${conns.length} hops still negotiate classical key exchange.`;
+  const c = cand(), b = $("#banner");
+  if (c) {
+    const pre = c.closure.filter(x => !c.tasks.includes(x));
+    b.innerHTML = `<span>What-if <code>${esc(c.label)}</code>${pre.length ? `, with prerequisites <code>${esc(pre.join(", "))}</code>` : ""}: ${c.connections_now_pq.length} hop(s) turn post-quantum and <b>${n2(c.removed)} years</b> of exposure go away ${pv("computed")}. Applied and rolled back in one Relate transaction.</span><button class="btn btn-sm ghost" type="button" id="clear-wf">Clear what-if</button>`;
+    b.classList.add("on"); $("#clear-wf").onclick = () => setWhatif(null);
+  } else b.classList.remove("on");
+}
+
+// ---------- side panels ----------
+const TABS = [["fix", "Fix first"], ["data", "Data"], ["fb", "Fallbacks", D.fallback.length], ["waves", "Waves"]];
+function renderTabs() {
+  $("#tabs").innerHTML = TABS.map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${S.tab === k}" aria-controls="pane-${k}" data-t="${k}">${l}${n ? `<small>${n}</small>` : ""}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { S.tab = b.dataset.t; writeHash(); renderTabs(); });
+  TABS.forEach(([k]) => $("#pane-" + k).classList.toggle("on", S.tab === k));
+}
+function renderFix() {
+  const q3 = D.by_z[S.z].q3, cf = q3.counterfactual, top = Math.max(0.01, ...cf.map(c => c.removed));
+  let h = `<p>Each candidate was applied inside a Relate transaction, negotiations and exposure recomputed, then rolled back. Pick one to replay it across the whole page.</p>`;
+  cf.forEach((c, i) => {
+    h += `<button type="button" class="item ${S.whatif === c.label ? "on" : ""}" data-w="${esc(c.label)}">
+      <div class="row"><span class="nm mono">${i + 1}. ${esc(c.label)}</span><span class="num">${c.removed > 0 ? "−" + n2(c.removed) + " y" : "removes 0"}</span></div>
+      <div class="sm">${c.coupled ? "coupled pair · " : ""}effort ${n2(c.effort_years)} y ${pv("assumed")} · ${c.connections_now_pq.length} hop(s) become PQ ${pv("computed")}</div>
+      <div class="meter"><i style="width:${c.removed > 0 ? Math.max(3, c.removed / top * 100) : 0}%"></i></div></button>`;
+  });
+  if (q3.differ) h += `<div class="note"><b>Counting connections gets it wrong.</b> Degree ranking picks <code>${esc(q3.top_degree)}</code>, which unblocks ${esc(q3.degree[0].degree)} hops and removes <b>${n2(q3.degree_choice_removed ?? 0)} years</b>. The graph picks <code>${esc(q3.top_counterfactual_single)}</code>: exposure counts what flows over a hop, not how many hops there are.</div>`;
+  $("#pane-fix").innerHTML = h;
+  $("#pane-fix").querySelectorAll(".item").forEach(b => b.onclick = () => setWhatif(S.whatif === b.dataset.w ? null : b.dataset.w));
+}
+function renderData() {
+  let h = `<p>Pick a data asset to light up every hop it crosses. The thick hop is the one that sets its y.</p>`;
+  rows().forEach(r => {
+    const bad = r.ex != null && r.ex > 0;
+    h += `<button type="button" class="item ${S.asset === r.asset ? "on" : ""}" data-a="${esc(r.asset)}"><div class="row"><span class="nm">${esc(r.asset)}</span><span class="num ${bad ? "r" : ""}">${r.ex == null ? "no unsafe hop" : (bad ? "+" : "") + n2(r.ex) + " y"}</span></div>
+      <div class="sm">${r.unsafe_hops}/${r.total_hops} hops not post-quantum ${pv("computed")}${r.hop ? ` · worst <code>${esc(r.hop)}</code>` : ""}</div></button>`;
+  });
+  $("#pane-data").innerHTML = h;
+  $("#pane-data").querySelectorAll(".item").forEach(b => b.onclick = () => { if (S.asset === b.dataset.a) { S.asset = null; S.sel = null; renderAll(); } else select("asset", b.dataset.a); });
+}
+function renderFb() {
+  let h = `<p>An endpoint can do post-quantum key exchange, yet the pair negotiates classical (<code>fallback.cypher</code>).</p>`;
+  D.fallback.forEach(f => {
+    h += `<button type="button" class="item ${S.sel && S.sel.id === f.connection ? "on" : ""}" data-c="${esc(f.connection)}"><div class="row"><span class="nm mono">${esc(f.connection)}</span><span class="state bad">${esc(f.negotiated)}</span></div>
+      <div class="sm">${esc(f.reason)} · fix <code>${esc(f.fix.join(", "))}</code></div></button>`;
+  });
+  $("#pane-fb").innerHTML = h;
+  $("#pane-fb").querySelectorAll(".item").forEach(b => b.onclick = () => select("conn", b.dataset.c));
+}
+function renderWaves() {
+  const Wv = D.waves, nist = Wv.nist, y0 = D.meta.base_year, y1 = Math.max(nist.disallowed_after + 1, Math.ceil(Wv.finish) + 1, Number(S.z) + 1);
+  const pct = v => `${(v - y0) / (y1 - y0) * 100}%`;
+  const marks = [[Number(S.z), "", `z ${S.z}, assumed`], [nist.deprecated_after + 1, "", `NIST deprecates after ${nist.deprecated_after}`], [nist.disallowed_after + 1, "r", `disallows after ${nist.disallowed_after}`]].sort((a, b) => a[0] - b[0]);
+  let h = `<p>Tasks layered by <code>REQUIRES</code> depth, coupled tasks kept together, checked against NIST IR 8547. The NIST dates are deadlines, not z.</p><div class="wv">`;
+  marks.forEach(([y, r, l], i) => { h += `<div class="wv-lab ${(y - y0) / (y1 - y0) > .55 ? "rt" : ""}" style="left:${pct(y)};top:${i * 15}px;${r ? "color:var(--red)" : ""}">${esc(l)}</div><div class="wv-line ${r}" style="left:${pct(y)};top:${i * 15 + 15}px"></div>`; });
+  Wv.waves.forEach(w => { h += `<div class="wv-row"><div class="wv-bar" style="left:${pct(w.start)};width:calc(${pct(w.end)} - ${pct(w.start)})"></div><span class="wv-out" style="left:${pct(w.end)}">wave ${w.wave}: ${w.start.toFixed(1)} → ${w.end.toFixed(1)}</span></div>`; });
+  h += `<div class="wv-axis">${Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i).filter((_, i) => i % 2 === 0).map(y => `<span style="left:${pct(y)}">${y}</span>`).join("")}</div></div>`;
+  Wv.waves.forEach(w => { h += `<div class="sm"><b>Wave ${w.wave}</b>, ${w.after_key_establishment_deadline ? '<span class="state bad">late</span>' : "on time"} ${pv("computed")} from ${pv("assumed")} efforts</div><div class="chips">${w.tasks.map(t => `<span class="g" title="${esc(tasks[t.id]?.description)}">${esc(t.id)} · ${t.effort_years}y</span>`).join("")}</div>`; });
+  h += `<div class="note">All waves finish by <b>${Wv.finish.toFixed(2)}</b> ${pv("computed")}. NIST wants post-quantum key establishment for high-value federal systems by ${esc(nist.pq_key_establishment_by)} ${pv("measured")}.</div>`;
+  $("#pane-waves").innerHTML = h;
+}
+
+// ---------- detail ----------
+function select(type, id) {
+  S.sel = { type, id };
+  if (type === "asset") S.asset = id;
+  else if (type === "svc" || (S.asset && !byId[id].flows.some(f => f.asset === S.asset))) S.asset = null;
+  renderAll();
+}
+const groupList = (list, neg, title) => `<div><h4>${esc(title)}</h4>${(list || []).map(g => `<span class="g ${g === neg ? (PQ(g) ? "negpq" : "neg") : PQ(g) ? "pqg" : ""}">${esc(g)}</span>`).join("") || '<span class="mu">none</span>'}</div>`;
+const chainOf = id => tasks[id] ? `<code>${esc(tasks[id].critical_path.chain.join(" → "))}</code> ${n2(tasks[id].critical_path.y)} y ${pv("computed")}` : esc(id);
+function renderDetail() {
+  const el = $("#detail"), sel = S.sel, set = pqSet();
+  if (!sel) { el.innerHTML = `<div class="dpane"><h3>Details</h3><p class="sm" style="margin:8px 0 0">Click a hop to see both sides' group lists and why they settle where they do, a service for its runtime, TLS stack and certificate inventory, or a data asset to follow it hop by hop.</p></div>`; return; }
+  if (sel.type === "conn") {
+    const c = byId[sel.id], k = kind(c, set), wf = set && set.has(c.id) && c.state !== "pq", ev = evid[c.id] || [];
+    el.innerHTML = `<div class="dpane"><div class="row"><h3 class="mono" style="font-size:18px">${esc(c.client)} → ${esc(c.server)}</h3><span class="state ${k === "pq" ? "" : "bad"}">${kindLabel[k]}${wf ? " after what-if" : ""}</span></div>
+      <div class="sm" style="margin-top:4px">${esc(c.protocol)}:${esc(c.port)} · negotiates <b>${esc(wf ? "a post-quantum group" : c.negotiated || "nothing")}</b> ${pv("computed")} · TLS ${esc(c.tls)} ${pv(c.tls_prov)}</div>
+      <p style="margin:10px 0 0">${esc(c.reason)}.</p>
+      <div class="groups">${groupList(c.client_groups, c.negotiated, `${c.client} offers, in order`)}${groupList(c.server_groups, c.negotiated, `${c.server} accepts`)}</div>
+      <dl class="kv"><dt>Fix</dt><dd>${c.blockers.length ? c.blockers.map(b => `${chainOf(b.task)} <span class="mu">${esc(b.side)} side</span>`).join("<br>") : "nothing: already post-quantum"}</dd>
+      <dt>Data carried</dt><dd>${c.flows.length ? c.flows.map(f => `<div><b>${esc(f.asset)}</b> hop ${esc(f.hop)} ${pv(f.prov)} <span class="mu">${esc(f.source)}</span></div>`).join("") : "no modelled data asset"}</dd>
+      <dt>Handshake</dt><dd>${ev.length ? ev.map(e => `${esc(e.case)}: ${esc(e.negotiated || "failure")}, ${e.agrees ? "agrees" : "disagrees"}`).join("<br>") + " " + pv("measured") : "not in the OpenSSL sample"}</dd>
+      <dt>Found in</dt><dd><code>${esc(c.source)}</code> via <code>${esc(c.via)}</code> ${pv(c.prov)}</dd>
+      <dt>As shipped</dt><dd>${c.encrypted_as_shipped ? "encrypted" : "plaintext"} ${pv("measured")}</dd></dl></div>`;
+  } else if (sel.type === "svc") {
+    const s = svcs[sel.id], mine = conns.filter(c => c.client === s.name || c.server === s.name);
+    el.innerHTML = `<div class="dpane"><h3>${esc(s.name)}</h3><div class="sm">${esc(s.language)} · TLS policy <code>${esc(s.policy)}</code></div>
+      <dl class="kv"><dt>Runtime</dt><dd>${esc(s.runtime)} ${pv(s.runtime_prov)}</dd>
+      <dt>TLS library</dt><dd>${esc(s.lib)} ${pv(s.lib_verified ? "measured" : "assumed")} <span class="mu">${esc(s.lib_source)}</span></dd>
+      ${s.override_source ? `<dt>Override</dt><dd>${esc(s.override_source)} ${pv("measured")}</dd>` : ""}
+      <dt>Image</dt><dd><code>${esc(s.image.replace(/@sha256:[0-9a-f]+/, ""))}</code></dd>
+      <dt>Certificates</dt><dd>${Number(s.crypto_qv).toLocaleString()} quantum-vulnerable cert and key entries in the image, ${Number(s.crypto_after_2030).toLocaleString()} valid past 2030 ${pv("measured")} <span class="mu">CBOM scan; authenticity is kept out of the ranking</span></dd></dl>
+      <ul class="hops">${mine.map(c => { const k = kind(c, set); return `<li><span class="h">${c.client === s.name ? "client" : "server"}</span><a href="#" data-c="${esc(c.id)}">${esc(c.id)}</a><span style="margin-left:auto" class="state ${k === "pq" ? "" : "bad"}">${esc(k === "pq" && c.state !== "pq" ? "PQ after what-if" : c.negotiated || "none")}</span></li>`; }).join("")}</ul></div>`;
+  } else {
+    const a = D.assets[sel.id], r = rows().find(x => x.asset === sel.id);
+    const hops = conns.flatMap(c => c.flows.filter(f => f.asset === sel.id).map(f => ({ ...f, c }))).sort((p, q) => p.hop - q.hop || p.c.id.localeCompare(q.c.id));
+    el.innerHTML = `<div class="dpane"><div class="row"><h3>${esc(a.name)}</h3><span class="num ${r.ex > 0 ? "r" : ""}">${r.ex == null ? "no unsafe hop" : (r.ex > 0 ? "+" : "") + n2(r.ex) + " y"}</span></div>
+      <div class="sm">${esc(a.description)}. x = ${a.x} y ${pv("assumed")}: ${esc(a.rationale)}</div>
+      <ul class="hops">${hops.map(h => { const k = kind(h.c, set); return `<li><span class="h">hop ${esc(h.hop)}</span><span><a href="#" data-c="${esc(h.c.id)}">${esc(h.c.id)}</a><br><span class="mu">${esc(h.source)}</span> ${pv(h.prov)}</span><span style="margin-left:auto" class="state ${k === "pq" ? "" : "bad"}">${kindLabel[k]}</span></li>`; }).join("")}</ul></div>`;
+  }
+  el.querySelectorAll("a[data-c]").forEach(x => x.onclick = e => { e.preventDefault(); select("conn", x.dataset.c); });
+}
+
+function setWhatif(label) {
+  const prev = pqSet() || new Set(); S.whatif = label; const now = pqSet() || new Set();
+  renderAll(new Set([...now].filter(x => !prev.has(x))));
+}
+
+// ---------- deep links: #z=2030&tab=fix&whatif=upg:kafka&asset=customer-pii&conn=checkout->kafka&hs=... ----------
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("z") && D.by_z[h.get("z")]) S.z = h.get("z");
+  if (h.get("tab") && TABS.some(t => t[0] === h.get("tab"))) S.tab = h.get("tab");
+  const w = h.get("whatif"); S.whatif = w && D.by_z[S.z].q3.counterfactual.some(c => c.label === w) ? w : null;
+  const a = h.get("asset"), c = h.get("conn"), s = h.get("svc"), f = h.get("hs");
+  S.asset = a && D.assets[a] ? a : null;
+  S.sel = c && byId[c] ? { type: "conn", id: c } : s && svcs[s] ? { type: "svc", id: s } : S.asset ? { type: "asset", id: S.asset } : null;
+  if (f && D.fallback.some(x => x.connection === f)) S.hs = f;
+}
+function writeHash() {
+  const h = new URLSearchParams();
+  if (S.z !== String(D.meta.z_default)) h.set("z", S.z);
+  if (S.tab !== "fix") h.set("tab", S.tab);
+  if (S.whatif) h.set("whatif", S.whatif);
+  if (S.asset) h.set("asset", S.asset);
+  if (S.sel && S.sel.type === "conn") h.set("conn", S.sel.id);
+  if (S.sel && S.sel.type === "svc") h.set("svc", S.sel.id);
+  const str = h.toString();
+  history.replaceState(null, "", str ? "#" + str : location.pathname + location.search);
+}
+
+function renderAll(flips) {
+  writeHash(); renderHero(); renderTimeline(); renderTabs(); renderFix(); renderData(); renderFb(); renderWaves(); renderDetail(); paintGraph(flips);
+}
+$("#cta-fix").onclick = () => { S.tab = "fix"; setWhatif(D.by_z[S.z].q3.counterfactual[0].label); go("graph"); };
+document.querySelectorAll("nav a[data-tab]").forEach(a => a.addEventListener("click", () => { S.tab = a.dataset.tab; renderTabs(); writeHash(); }));
+const m = D.meta;
+$("#foot-snap").innerHTML = `This page is a snapshot of <code>${esc(m.store)}</code> (graph fingerprint <code>${esc(m.graph_fingerprint)}</code>): ${esc(m.counts.Service)} services, ${esc(m.counts.Connection)} connections, ${esc(m.counts.Task)} upgrade tasks, ${Number(m.counts.CryptoAsset).toLocaleString()} crypto-asset groups and ${esc(m.counts.Evidence)} handshake Evidence nodes, exported by <code>make explorer</code> through the same broker and Cypher queries as the CLI. No database runs in the browser.`;
+readHash();
+renderAll();
+renderHandshake();
+}
+}
+</script>
+</body>
+</html>

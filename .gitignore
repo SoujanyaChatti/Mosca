@@ -10,3 +10,4 @@ store/*.lock
 .DS_Store
 .env.local
 store/*.session.rl
+store/*.auth-token

@@ -7,12 +7,15 @@ Compared with the naive degree ranking (queries/degree_rank.cypher).
 from __future__ import annotations
 
 from mosca.graph import ops
-from mosca.graph.broker import Broker, Tx
+from mosca.graph.broker import Broker, Refusal, Tx
 from mosca.ingest import data_assets
 
 
 def _closure(tx: Tx, task_id: str) -> tuple[list[str], float]:
-    r = tx.q("task_closure", {"id": task_id})[0]
+    rows = tx.q("task_closure", {"id": task_id})
+    if not rows:
+        raise Refusal(f"unknown task {task_id!r}", task=task_id)
+    r = rows[0]
     return r["ids"], float(r["effort"])
 
 

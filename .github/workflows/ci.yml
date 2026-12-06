@@ -12,10 +12,22 @@ jobs:
           python-version: "3.11"
       - name: make demo (the README's first command)
         run: make demo
+      - name: make demo leaves the committed store byte-identical
+        run: git diff --exit-code --stat store/
       - name: make test
         run: make test
       - name: store opens read-only via the Python package
         run: PYTHONPATH=src .venv/bin/python -c "import relate; c=relate.connect('store/mosca.rl', read_only=True); print(c.execute('MATCH (n) RETURN count(n) AS n').fetchall())"
+      - name: official Relate CLI opens the committed store read-only (README command)
+        env:
+          DO_NOT_TRACK: "1"
+        run: |
+          curl -sSfL https://relatedb.ai/install.sh | sh
+          ~/.local/bin/relate --version
+          ~/.local/bin/relate --read-only -d store/mosca.rl "MATCH (d:DataAsset)-[f:FLOWS_OVER]->(c:Connection) WHERE c.state <> 'pq' RETURN d.name, c.id, c.group"
+          ~/.local/bin/relate --read-only --json -d store/mosca.rl "MATCH (c:Connection) WHERE c.state <> 'pq' RETURN count(c) AS n" | tee relate.json
+          grep -q '"n":11' relate.json
+          git diff --exit-code store/
       - name: make verify-handshake (skips cleanly if OpenSSL < 3.5)
         run: make verify-handshake
       - name: experiment is reproducible (2 seeds, compare twice)

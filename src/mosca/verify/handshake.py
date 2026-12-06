@@ -97,7 +97,7 @@ def run(store: Path, out: Path) -> dict:
         msg = f"skipped: needs OpenSSL >= 3.5 on PATH (found {ver or 'none'})"
         print(msg)
         return {"skipped": msg}
-    with Broker.open(store) as b:
+    with Broker.open(store, read_only=True) as b:
         cases = sample(b)
     tmp = Path(tempfile.mkdtemp(prefix="mosca-hs-"))
     try:

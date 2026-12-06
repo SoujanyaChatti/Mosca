@@ -173,3 +173,67 @@ alpine) were scanned anonymously too: 19 CBOM files, 1,359 aggregated crypto-ass
 placeholder values (`POSTGRES_PASSWORD=changeit`, `astronomy_password`, an empty `API_KEY`).
 They are upstream defaults for a local demo, not secrets, and Mosca never uses them. Kept so the
 vendored files stay byte-identical to the pinned commit.
+
+## 2026-12-06 — read paths open the store read-only
+
+**Bug found:** `make demo` and `make verify-handshake` left `store/mosca.rl` modified (`git status`
+dirty after a fresh clone). Cause, verified on copies: any **writer** `relate.connect()` rewrites the
+`.rl` file on open/close even when nothing is committed; a `read_only=True` open leaves it
+byte-identical. Every CLI command except `rebuild` only reads, so `cli._open`, the handshake sampler
+and the experiment's priority pass now open the store `read_only=True`. Q3/`whatif` still work:
+a read-only Relate connection accepts uncommitted writes inside a transaction, and the broker always
+rolls them back; `Broker.write` refuses outright on a read-only broker. Side benefit, verified:
+two processes can now hold read-only opens at once (e.g. a `relate` shell and `./mosca`).
+Guarded by `tests/test_store_untouched.py` and a CI step (`git diff --exit-code store/` after
+`make demo`).
+
+**Bad input never produces a traceback.** `whatif` with an unknown task id and `query` with invalid
+Cypher raised raw Python exceptions (opaque errors for MCP agents). Both now return structured
+refusals (`unknown task …`, `query failed` + Relate's parser message) and exit 1 in the CLI.
+
+## 2026-12-06 — explorer (C-1), static snapshot
+
+Judges score how easily they can *explore* the project, and the terminal output does not show
+the graph. `make explorer` writes `explorer/index.html`: one self-contained file (inline CSS/JS,
+no CDN, works from `file://`) with the service graph, Q1–Q4 at each z preset, and every Q3
+candidate's what-if result. Everything is exported through the broker with the same functions the
+CLI uses (two new queries: `explorer_services.cypher`, `explorer_connections.cypher`); the browser
+never recomputes a model number. The Relate WASM build was not used: a snapshot is reproducible and
+needs nothing installed, and the PRD's static fallback was allowed. Output is deterministic (no
+timestamps; the store path is repo-relative), and `tests/test_explorer.py` fails if the committed
+page is stale. No new dependencies.
+
+## 2026-12-06 — explorer redesign
+
+The first version used a dark navy theme with amber accents and monospace chips, a common default
+look. Redesigned around the subject's own picture: Mosca's timeline, with each data asset as a row
+(y, then x, against z, overrun in red), set in a Swiss-timetable style: white or near-black, one
+signal red for anything harvestable, Helvetica/Arial (no web fonts, so the page stays offline),
+light and dark themes from `prefers-color-scheme`. The headline is computed from the snapshot (the
+most-exposed asset at the selected z), and a what-if updates every view, with a visible
+"Back to today" note so post-fix numbers are never mistaken for the baseline. The silent-fallback
+section animates the real negotiation rule over measured group lists; it chooses the most striking
+case by data (most PQ groups offered, carries data), currently checkout→kafka. Added
+`queries/explorer_evidence.cypher` so the page cites the OpenSSL Evidence nodes in the store.
+Checked in headless Chrome at 500/800/1440 px, light and dark: no JS errors, no horizontal overflow
+outside the graph's own scroll box. Motion (marching dashes, handshake walk, bar transitions)
+is off under `prefers-reduced-motion`.
+
+## 2026-12-06 — Relate CLI verified
+
+Installed the official CLI (v1.5.0) with the user's approval; the installer was read first (it
+verifies an SSH signature on SHA256SUMS against a pinned key, checks the binary's hash, installs
+only `~/.local/bin/relate`, and edits no shell profile). Verified on the committed store, which
+stayed byte-identical throughout:
+- `relate info`, the README one-shot query (17 rows), `relate query --read-only` shell.
+- Read-only coexistence both ways: a `relate` read-only shell open while `./mosca` reads, and a
+  Mosca read-only broker open while the CLI reads. A writer open by the CLI is refused
+  (`storage locked`, exit 5) while any reader holds the store, so the README keeps `--read-only`.
+- `relate serve --read-only`: MCP over stdio (`read_cypher`, `get_schema`; silent fallbacks = 10,
+  matching Q2), HTTP Query API v2 and Bolt (official `neo4j` driver, installed in a scratch venv,
+  not a project dependency); writes over Bolt are refused. Neo4j Browser itself was not exercised.
+- **Surprise:** without `--auth`, `relate serve` generates a password and persists it beside the
+  store (`store/mosca.rl.auth-token`). Added `store/*.auth-token` to `.gitignore`; `make serve`
+  always passes a local-only `--auth neo4j:mosca-local` (loopback, read-only), which writes no file.
+- The CLI sends anonymous usage metrics by default; all verification ran with `DO_NOT_TRACK=1`,
+  and the README and CI do the same. CI now installs the CLI and checks the README command.

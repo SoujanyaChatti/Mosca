@@ -28,7 +28,7 @@ INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 
 def priority_order(store: Path, z_year: int) -> tuple[list[str], dict]:
     """Agents B/C read the graph's own Q3 ranking once at the start of a trial."""
-    with Broker.open(store) as b:
+    with Broker.open(store, read_only=True) as b:
         r = counterfactual.rank(b, z_year)
         tasks = b.query("tasks")
     order: list[str] = []

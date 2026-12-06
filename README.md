@@ -57,15 +57,18 @@ Requirements: Python 3.11+ and `make`. No API keys, no Docker, no network after 
 ```bash
 git clone <this repo> && cd mosca
 make demo        # creates .venv, installs pinned deps, prints Q1–Q4 from the committed store
-make test        # 30 tests (~6 s)
+make test        # 36 tests (~15 s)
+open explorer/index.html   # the graph, offline, in your browser (xdg-open on Linux)
 ```
 Optional:
 ```bash
+make explorer            # regenerate explorer/index.html from the store (<5 s)
 make experiment          # A/B/C agents × 30 seeds × p_strict sweep → results/ (~90 s)
 make verify-handshake    # real OpenSSL ≥ 3.5 handshakes for a sample of pairs (skips if older)
 make rebuild             # raw data → fresh store/mosca.rl (deterministic, <1 s)
 make mcp                 # prints the `claude mcp add` line and serves MCP over stdio
-./mosca --help           # exposure | fallback | best-upgrade | waves | explain | peers | preflight | whatif | query
+make serve               # Relate's own Bolt/HTTP server on the store (read-only), for Neo4j Browser
+./mosca --help           # exposure | fallback | best-upgrade | waves | explain | peers | preflight | whatif | query | explorer
 ```
 
 ## Where the data lives
@@ -78,6 +81,31 @@ make mcp                 # prints the `claude mcp add` line and serves MCP over 
 | `data/assumptions.yaml`, `data/scenario/native-tls.yaml` | Everything assumed: x per asset, effort per task kind, z presets, the scenario. |
 | `queries/` | Every Cypher query the product runs. |
 | `results/` | `demo_output.txt`, `experiment.json`, `handshakes.json`, `figures/`. |
+| `explorer/` | `index.html` (generated, committed snapshot) and `template.html` (its source). |
+
+### See it: the explorer
+![Mosca explorer: the headline finding, key figures, and Mosca's inequality drawn per data asset against z = 2033](docs/img/explorer.png)
+
+`explorer/index.html` is one self-contained file (no server, no network, no CDN). `make explorer`
+exports it from `store/mosca.rl` through the same broker and `queries/` the CLI uses; a test fails
+if the committed page drifts from the store. It opens on the finding (the data asset with the most exposure at the chosen z) and
+Mosca's inequality drawn per asset: migration time y, then secrecy time x, against quantum day z,
+with the overrun in red. Light and dark themes follow the system setting. What you can do in it:
+- **Silent fallback, animated:** pick any of the 10 fallbacks and watch TLS 1.3 walk the client's
+  group list until the server accepts one (e.g. checkout offers three ML-KEM groups; Kafka on
+  Java 25 accepts none, so they settle on X25519), with the fix chain and the real OpenSSL result.
+- **Service graph** coloured by the negotiated group: green = hybrid ML-KEM, amber dashes = silent
+  fallback, red dashes = neither side can. Click a connection to see both sides' group lists with the
+  negotiated group highlighted, the fix chain, the data it carries and the file:line it came from.
+- **Q1** Mosca's inequality as bars (x + y against z), with z switchable 2030 / 2033 / 2035. Click an
+  asset to trace every hop it crosses.
+- **Fix first (Q3):** click a candidate, or *Replay the best fix*, to replay its counterfactual across
+  the whole page: the headline, the timeline (before → after), the figures and the graph all update,
+  from results computed by applying the upgrade in a Relate transaction and rolling it back.
+- **Q4** waves on a timeline against the NIST IR 8547 deadlines.
+
+Every state is a link, e.g. `explorer/index.html#tab=q3&whatif=upg:kafka` or
+`#asset=customer-pii&conn=checkout->kafka`. No database runs in the browser: the page is a snapshot.
 
 ---
 
@@ -89,16 +117,32 @@ make mcp                 # prints the `claude mcp add` line and serves MCP over 
 ```
 
 ## Inspect with the official Relate CLI
-The store is a standard Relate single-file bundle; the Python package opens it read-only:
+`store/mosca.rl` is a standard Relate single-file bundle. Verified with the Relate CLI v1.5.0 (the
+same version as the pinned `relate-db`), locally and in CI:
 ```bash
-PYTHONPATH=src .venv/bin/python -c "import relate; c=relate.connect('store/mosca.rl', read_only=True); print(c.execute('MATCH (c:Connection) RETURN c.state AS s, count(*) AS n').fetchall())"
-```
-With the Relate CLI (`curl -sSfL https://relatedb.ai/install.sh | bash`):
-```bash
+curl -sSfL https://relatedb.ai/install.sh | sh        # installs ~/.local/bin/relate (signature-checked)
+relate info -d store/mosca.rl                          # 1,479 nodes, 1,614 relationships, 13 indexes
 relate --read-only -d store/mosca.rl "MATCH (d:DataAsset)-[f:FLOWS_OVER]->(c:Connection) WHERE c.state <> 'pq' RETURN d.name, c.id, c.group"
+relate query --read-only -d store/mosca.rl             # interactive Cypher shell
 ```
-> Not yet verified in this repo's CI — the CLI was not installed during development
-> (see `docs/DECISIONS.md`). Close any running `mosca` process first: Relate allows one opener.
+Keep `--read-only`: every read-only `mosca` command also opens the store read-only, so these run
+side by side (a writer open is refused with `storage locked` while any reader holds the store).
+`make demo` and every CLI read leave `store/mosca.rl` byte-identical; CI checks it. The Relate CLI
+sends anonymous usage metrics by default; prefix commands with `DO_NOT_TRACK=1` or run
+`relate telemetry off` to opt out.
+
+**Browse it in Neo4j Browser, or query it over Bolt / HTTP / MCP** with Relate's own server:
+```bash
+make serve    # relate serve --read-only --bolt 7687 --http 7474 --auth neo4j:mosca-local (loopback only)
+```
+Then connect any Bolt client to `bolt://localhost:7687` as `neo4j` / `mosca-local` (a local-only
+password for a read-only server; writes are refused), e.g. Neo4j Browser at https://browser.neo4j.io,
+and try `MATCH p=(:DataAsset {name:'customer-pii'})-[:FLOWS_OVER]->(:Connection)-[:CLIENT|SERVER]->(:Service) RETURN p`.
+Verified with the official `neo4j` Python driver over Bolt and with `curl` against the HTTP Query API;
+the Neo4j Browser connection itself was not tested here. Relate's built-in MCP server works on the
+same file (`relate serve --mcp stdio --database store/mosca.rl --read-only`: tools `read_cypher`,
+`get_schema`); Mosca's own MCP server (below) adds the domain tools. Always pass `--auth`: without
+it `relate serve` writes a generated password to `store/mosca.rl.auth-token` (gitignored).
 
 ## Connect your coding agent (MCP)
 ```bash
@@ -219,7 +263,9 @@ model or API key.
 - The handshake check uses OpenSSL to emulate each side's group list, not each service's own
   TLS implementation.
 - The experiment's agents are rule-based; the effect sizes are specific to this system.
-- Not yet done: Relate CLI verification, the `cbom-to-graph` Relate extension (S-4), a
-  browser explorer, security-engineer review of the crypto model.
+- The explorer is a static snapshot of the committed store, not a live query interface; use
+  `./mosca query` or the MCP `cypher_read` tool for ad-hoc Cypher.
+- Not yet done: the `cbom-to-graph` Relate extension (S-4), security-engineer review of the
+  crypto model.
 
 Apache-2.0. Topics: `relate`, `relate-neo4j-hackathon`.
