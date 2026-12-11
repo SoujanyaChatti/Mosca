@@ -14,81 +14,67 @@
    }
   },
   {
-   "id": "inequality",
-   "min": 6,
-   "text": "Michele Mosca wrote the risk as one inequality: if data must stay secret x years, migration takes y, and a quantum computer arrives in z, then x plus y greater than z means you're already late. Everyone guesses y. Mosca computes it from the graph.",
-   "speak": "Michele Mosca wrote the risk as one inequality. If data must stay secret x years, migration takes y, and a quantum computer arrives in z, [[slnc 100]] then x plus y, greater than z, means you're already late. [[slnc 200]] Everyone guesses y. Mosca computes it, from the graph.",
+   "id": "site_hero",
+   "kind": "web",
+   "text": "This is Mosca's explorer, built from one Relate file that holds a real system: 18 services and 24 connections. The headline is computed from the graph. Change the year a quantum computer arrives, and every number recomputes.",
+   "speak": "This is Mosca's explorer, built from one Relate file that holds a real system: eighteen services, and twenty-four connections. [[slnc 150]] The headline is computed from the graph. [[slnc 100]] Change the year a quantum computer arrives, and every number recomputes.",
    "cues": {
-    "ineq": "one inequality",
-    "x": "If data",
-    "y": "migration takes",
-    "z": "and a quantum",
-    "late": "then x plus",
-    "guess": "Everyone guesses",
-    "graph": "Mosca computes"
-   }
+    "computed": "The headline",
+    "year": "Change the year"
+   },
+   "min": 15.5
   },
   {
-   "id": "graph",
-   "min": 6,
-   "text": "We loaded a real system, the OpenTelemetry Demo, into one Relate file: 18 services, 24 connections, every TLS library and the post-quantum groups it really offers.",
-   "speak": "We loaded a real system, the OpenTelemetry demo, into one Relate file. Eighteen services. Twenty-four connections. Every TLS library, and the post-quantum groups it really offers.",
+   "id": "site_timeline",
+   "kind": "web",
+   "text": "Each row is Mosca's inequality: x, years the data must stay secret, plus y, years to migrate, computed in Cypher from the chain of upgrades, minus z. Red means readable while still secret.",
+   "speak": "Each row is Mosca's inequality. x, years the data must stay secret, plus y, years to migrate, computed in Cypher from the chain of upgrades, [[slnc 100]] minus z. [[slnc 150]] Red means readable, while still secret.",
    "cues": {
-    "real": "We loaded",
-    "file": "into one Relate",
-    "svc": "Eighteen",
-    "conn": "Twenty-four",
-    "tls": "Every TLS",
-    "pq": "post-quantum groups"
-   }
+    "row": "Each row",
+    "x": "x, years",
+    "y": "plus y",
+    "z": "minus z",
+    "red": "Red means"
+   },
+   "min": 6
   },
   {
-   "id": "handshake",
-   "min": 6,
-   "text": "Checkout runs Go, which offers hybrid ML-KEM by default. Kafka runs Java 25, which accepts none of it. The handshake still succeeds, on plain X25519, silently. 10 of 24 connections do this. 20 of 20 real OpenSSL handshakes confirm it.",
-   "speak": "Checkout runs Go, which offers hybrid M-L-Kem by default. Kafka runs Java twenty-five, which accepts none of it. [[slnc 150]] The handshake still succeeds. On plain X twenty-five five nineteen. Silently. [[slnc 200]] Ten of twenty-four connections do this. Twenty of twenty real Open S-S-L handshakes confirm it.",
+   "id": "site_graph",
+   "kind": "web",
+   "text": "Click customer PII, and the graph traces every hop it crosses. Each connection is its own node in Relate, linked to both sides' TLS stacks and the data it carries.",
+   "speak": "Click customer P-I-I, and the graph traces every hop it crosses. [[slnc 150]] Each connection is its own node in Relate, linked to both sides' TLS stacks, and the data it carries.",
    "cues": {
-    "go": "Checkout runs",
-    "kafka": "Kafka runs",
-    "none": "accepts none",
-    "ok": "The handshake",
-    "x255": "On plain",
-    "silent": "Silently",
-    "ten": "Ten of",
-    "hs": "Twenty of twenty"
-   }
+    "click": "Click customer",
+    "node": "Each connection"
+   },
+   "min": 12
   },
   {
-   "id": "exposure",
-   "min": 6,
-   "text": "Which data is exposed first? Customer email and address: 10 years secret, plus 2 years of migration, the longest upgrade chain, computed in Cypher, minus 7 years to 2033. Five years at risk. Session IDs: safe.",
-   "speak": "Which data is exposed first? Customer email and address. Ten years secret, plus two years of migration, the longest upgrade chain, computed in Cypher, minus seven years to twenty thirty-three. [[slnc 100]] Five years at risk. [[slnc 150]] Session I-Ds: safe.",
+   "id": "site_handshake",
+   "kind": "web",
+   "text": "Its weakest hop runs to Kafka. Checkout offers hybrid ML-KEM; Kafka, on Java 25, accepts none. They settle on X25519, silently. 10 of 24 connections do this, and 20 of 20 real OpenSSL handshakes agree.",
+   "speak": "Its weakest hop runs to Kafka. [[slnc 100]] Checkout offers hybrid M-L-Kem. Kafka, on Java twenty-five, accepts none. They settle on X twenty-five five nineteen. Silently. [[slnc 150]] Ten of twenty-four connections do this, and twenty of twenty real Open S-S-L handshakes agree.",
    "cues": {
-    "q": "Which data",
-    "pii": "Customer email",
-    "x": "Ten years",
-    "y": "plus two",
-    "cypher": "computed in Cypher",
-    "z": "minus seven",
-    "risk": "Five years",
-    "safe": "Session"
-   }
+    "weak": "Its weakest",
+    "offer": "Checkout offers",
+    "settle": "They settle",
+    "ten": "Ten of"
+   },
+   "min": 6
   },
   {
-   "id": "counterfactual",
-   "min": 6,
-   "text": "What should you fix first? Counting connections picks the Envoy config: it removes zero. Mosca applies each upgrade in a Relate transaction, recomputes, and rolls back. Kafka plus fraud detection removes 3.25 years. The store never changes.",
-   "speak": "What should you fix first? Counting connections picks the Envoy config. [[slnc 100]] It removes zero. [[slnc 200]] Mosca applies each upgrade in a Relate transaction, recomputes, and rolls back. Kafka plus fraud detection removes three and a quarter years. [[slnc 100]] The store never changes.",
+   "id": "site_fix",
+   "kind": "web",
+   "text": "What to fix first? Counting connections picks a config that removes zero. Mosca applies each upgrade in a Relate transaction, recomputes, and rolls back. Kafka with fraud detection removes 3.25 years, and the store never changes.",
+   "speak": "What to fix first? [[slnc 100]] Counting connections picks a config that removes zero. [[slnc 150]] Mosca applies each upgrade in a Relate transaction, recomputes, and rolls back. Kafka with fraud detection removes three and a quarter years. [[slnc 100]] And the store never changes.",
    "cues": {
-    "q": "What should",
-    "degree": "Counting connections",
-    "zero": "It removes zero",
+    "q": "What to fix",
+    "count": "Counting connections",
     "tx": "Mosca applies",
-    "rec": "recomputes",
-    "rb": "rolls back",
-    "best": "Kafka plus",
-    "store": "The store"
-   }
+    "best": "Kafka with",
+    "store": "And the store"
+   },
+   "min": 17
   },
   {
    "id": "agents",

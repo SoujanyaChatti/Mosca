@@ -82,7 +82,7 @@ make serve               # Relate's own Bolt/HTTP server on the store (read-only
 | `queries/` | Every Cypher query the product runs. |
 | `results/` | `demo_output.txt`, `experiment.json`, `handshakes.json`, `figures/`. |
 | `explorer/` | `index.html` (generated, committed snapshot) and `template.html` (its source). |
-| `video/` | The 2-minute demo video as code: `scenes.html` (animation), `narration.json` (script), `render.mjs` (headless Chrome + ffmpeg). Every figure comes from `data.js`, exported from the store; `tests/test_video.py` checks the spoken numbers against it. `make video` (Node 18+, Chrome; the voice model downloads once, ≈340 MB) → `video/out/mosca-demo.mp4`. |
+| `video/` | The 2-minute demo video as code: a scripted screen recording of the explorer (`demo.mjs`) between animated scenes (`scenes.html`), narration in `narration.json`, rendered by `render.mjs` (headless Chrome + ffmpeg). Animated figures come from `data.js`, exported from the store; `tests/test_video.py` checks the spoken numbers against it. `make video` (Node 18+, Chrome; the voice model downloads once, ≈340 MB) → `video/out/mosca-demo.mp4`. |
 
 ### See it: the explorer
 ![Mosca explorer: the headline finding, key figures, and Mosca's inequality drawn per data asset against z = 2033](docs/img/explorer.png)
@@ -257,7 +257,8 @@ official sources, not taken from model memory. **No LLM is in the product's core
 model or API key.
 
 The demo video was also made with Claude Code: it wrote the animation code (`video/scenes.html`),
-the narration and the renderer under human direction. The voice-over is synthetic: Kokoro-82M
+the script that drives the explorer for the screen recording (`video/demo.mjs`), the narration
+and the renderer under human direction. The voice-over is synthetic: Kokoro-82M
 (open-weight text-to-speech, Apache-2.0, run locally), voice `af_heart`. No generative video,
 image or music model was used; every frame is drawn by our own code from numbers in
 `store/mosca.rl` and `results/`.

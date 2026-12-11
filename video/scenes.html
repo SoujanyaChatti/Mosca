@@ -565,14 +565,23 @@ SCENES.close = {
   }
 };
 
+/* Screen-recorded scenes (kind "web"): render.mjs records the real explorer page and lays it over
+   these frames, so the animation only holds a plain placeholder there. */
+SCENES.__web = {
+  dark: true,
+  build(root) { return at(el("div", {class: "abs tag"}, root, "screen recording: explorer/index.html"), 56, 1020); },
+  update() {}
+};
+
 /* ---------- engine ---------- */
 const order = TL.scenes.map(x => x.id);
+const def = S => SCENES[S.kind === "web" ? "__web" : S.id];
 const built = {};
 for (const S of TL.scenes) {
-  const root = el("div", {class: "scene" + (SCENES[S.id].dark ? " dark" : "")}, stage);
+  const root = el("div", {class: "scene" + (def(S).dark ? " dark" : "")}, stage);
   stage.insertBefore(root, document.getElementById("chrome"));
   seed = 7 + order.indexOf(S.id);
-  built[S.id] = {root, st: SCENES[S.id].build(root)};
+  built[S.id] = {root, st: def(S).build(root)};
 }
 const brand = document.getElementById("brand"), foot = document.getElementById("foot"), wipe = document.getElementById("wipe");
 foot.textContent = `computed from store/mosca.rl · graph ${M.fingerprint}`;
@@ -583,16 +592,18 @@ function seek(t) {
   for (const S of TL.scenes) {
     const b = built[S.id], on = S === cur;
     b.root.style.display = on ? "block" : "none";
-    if (on) SCENES[S.id].update(b.st, t - S.start, S);
+    if (on) def(S).update(b.st, t - S.start, S);
   }
-  const dark = SCENES[cur.id].dark;
+  const dark = def(cur).dark;
   brand.style.color = dark ? "#f2f2f2" : "#111";
   const lastScene = cur === TL.scenes[TL.scenes.length - 1];
   const chromeOff = lastScene && t - cur.start > cur.cues.mosca - .3;
-  brand.style.opacity = chromeOff ? 0 : 1; foot.style.opacity = chromeOff || cur.id === "harvest" ? 0 : 1;
+  const web = cur.kind === "web";
+  brand.style.opacity = chromeOff || web ? 0 : 1; foot.style.opacity = chromeOff || web || cur.id === "harvest" ? 0 : 1;
   // red wipe across each scene boundary: in over .35 s, out over .35 s
   let w = -100;
-  for (const S of TL.scenes.slice(1)) {
+  for (const [i, S] of TL.scenes.entries()) {
+    if (!i || (S.kind === "web" && TL.scenes[i - 1].kind === "web")) continue;   // the recording is continuous
     const d = t - S.start;
     if (d > -.35 && d < 0) w = lerp(-100, 0, eio((d + .35) / .35));
     else if (d >= 0 && d < .35) w = lerp(0, 100, eio(d / .35));
@@ -616,7 +627,7 @@ if (!window.__RENDER__) {
     if (e.key === " ") { playing = !playing; off = cur; t0 = now; }
     if (e.key === "ArrowRight") { off = cur + 2; t0 = now; }
     if (e.key === "ArrowLeft") { off = Math.max(0, cur - 2); t0 = now; }
-    if (/^[1-8]$/.test(e.key)) { off = TL.scenes[+e.key - 1].start; t0 = now; }
+    if (/^[1-9]$/.test(e.key) && TL.scenes[+e.key - 1]) { off = TL.scenes[+e.key - 1].start; t0 = now; }
   });
   requestAnimationFrame(tick);
 }

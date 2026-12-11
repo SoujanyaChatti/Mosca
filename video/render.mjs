@@ -2,16 +2,19 @@
 //
 //   node render.mjs plan                 voice-over (Kokoro, tts.py) → out/vo/*.wav, timing → timeline.js
 //   node render.mjs stills [t1 t2 …]     PNG frames → out/stills/ (visual QA)
+//   node render.mjs web                  record only the explorer demo → out/web.mp4 + out/web-stills/
 //   node render.mjs render [--no-voice] [--fps 30]   → out/mosca-demo.mp4 (+ out/mosca-demo.srt)
 //
-// The animation is a pure function of time (window.seek(t)); each frame is one seek + one
-// screenshot piped into ffmpeg, so the output is the same on every run.
+// Slide scenes: the animation is a pure function of time (window.seek(t)); each frame is one seek
+// + one screenshot piped into ffmpeg. Web scenes: a real-time screen recording of
+// explorer/index.html driven by demo.mjs, laid over the slide frames at its place in the timeline.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ffmpeg from "ffmpeg-static";
 import puppeteer from "puppeteer-core";
+import { encodeWeb, recordWeb } from "./demo.mjs";
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const OUT = join(DIR, "out");
@@ -63,7 +66,7 @@ function plan() {
     const voice = duration(file);
     const last = i === N.scenes.length - 1;
     const dur = Math.max(s.min, LEAD + voice + TAIL) + (last ? END_HOLD : 0);
-    const S = {id: s.id, start: +t.toFixed(3), end: +(t + dur).toFixed(3), lead: LEAD, voice: +voice.toFixed(3),
+    const S = {id: s.id, kind: s.kind || "slide", start: +t.toFixed(3), end: +(t + dur).toFixed(3), lead: LEAD, voice: +voice.toFixed(3),
                cues: cueTimes(s.speak, voice, s.cues), text: s.text};
     t += dur;
     return S;
@@ -144,27 +147,55 @@ async function render() {
     if (!enc.stdin.write(Buffer.from(data, "base64"))) await new Promise(r => enc.stdin.once("drain", r));
     if (i % (fps * 10) === 0) console.log(`frame ${i}/${frames}  (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   }
-  enc.stdin.end(); await done; await browser.close();
+  enc.stdin.end(); await done;
   if (errors.length) throw new Error(errors.join("\n"));
+  await page.close();
+
+  // the explorer demo, recorded live
+  const rec = await recordWeb({browser, TL, out: OUT, fps, root: join(DIR, "..")});
+  await browser.close();
+  const webFile = rec && await encodeWeb(rec, {ffmpeg, out: OUT, fps});
 
   const out = join(OUT, voice ? "mosca-demo.mp4" : "mosca-demo-no-voice.mp4");
   const inputs = ["-i", silent], filters = [], mix = [];
+  let vmap = "0:v", vcodec = ["-c:v", "copy"];
+  if (webFile) {
+    inputs.push("-i", webFile);
+    filters.push(`[1:v]setpts=PTS-STARTPTS+${rec.A}/TB[w]`,
+      `[0:v][w]overlay=0:0:eof_action=pass:enable='between(t,${rec.A},${rec.B - 0.5 / fps})'[v]`);
+    vmap = "[v]"; vcodec = ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p"];
+  }
+  const a0 = inputs.length / 2;
   if (voice) TL.scenes.forEach((s, i) => {
     inputs.push("-i", join(OUT, "vo", `${s.id}.wav`));
     const ms = Math.round((s.start + s.lead) * 1000);
-    filters.push(`[${i + 1}:a]aresample=48000,adelay=${ms}|${ms},apad[v${i}]`); mix.push(`[v${i}]`);
+    filters.push(`[${a0 + i}:a]aresample=48000,adelay=${ms}|${ms},apad[v${i}]`); mix.push(`[v${i}]`);
   });
-  if (voice) {
-    filters.push(`${mix.join("")}amix=inputs=${mix.length}:normalize=0,atrim=0:${total},loudnorm=I=-16:TP=-1.5:LRA=11[a]`);
-    execFileSync(ffmpeg, ["-y", "-hide_banner", "-loglevel", "error", ...inputs, "-filter_complex", filters.join(";"),
-      "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000", "-movflags", "+faststart", out]);
-  } else {
-    execFileSync(ffmpeg, ["-y", "-hide_banner", "-loglevel", "error", "-i", silent, "-c", "copy", out]);
-  }
+  if (voice) filters.push(`${mix.join("")}amix=inputs=${mix.length}:normalize=0,atrim=0:${total},loudnorm=I=-16:TP=-1.5:LRA=11[a]`);
+  execFileSync(ffmpeg, ["-y", "-hide_banner", "-loglevel", "error", ...inputs,
+    ...(filters.length ? ["-filter_complex", filters.join(";")] : []),
+    "-map", vmap, ...(voice ? ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000"] : []),
+    ...vcodec, "-movflags", "+faststart", out]);
   writeSrt(TL.scenes);
   console.log(`wrote ${out}  ${duration(out).toFixed(2)} s, ${frames} frames @ ${fps} fps, in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 
-const run = {plan, stills, render}[cmd];
-if (!run) { console.log("usage: node render.mjs plan | stills [t…] | render [--no-voice] [--fps 30]"); process.exit(2); }
+async function web() {
+  const fps = +flag("--fps", 30);
+  const {browser, page} = await openPage();
+  await page.close();
+  const TL = JSON.parse(readFileSync(join(DIR, "timeline.js"), "utf8").split("window.TIMELINE = ")[1].replace(/;\s*$/, ""));
+  const rec = await recordWeb({browser, TL, out: OUT, fps, root: join(DIR, "..")});
+  await browser.close();
+  const file = await encodeWeb(rec, {ffmpeg, out: OUT, fps});
+  const dir = join(OUT, "web-stills"); mkdirSync(dir, {recursive: true});
+  for (const s of TL.scenes.filter(x => x.kind === "web")) for (const f of [.3, .6, .95]) {
+    const t = s.start - rec.A + (s.end - s.start) * f;
+    execFileSync(ffmpeg, ["-y", "-hide_banner", "-loglevel", "error", "-ss", t.toFixed(2), "-i", file, "-frames:v", "1", join(dir, `${s.id}-${f}.png`)]);
+  }
+  console.log(`wrote ${file} and ${dir}/`);
+}
+
+const run = {plan, stills, render, web}[cmd];
+if (!run) { console.log("usage: node render.mjs plan | stills [t…] | web | render [--no-voice] [--fps 30]"); process.exit(2); }
 await run();

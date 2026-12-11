@@ -27,16 +27,15 @@ def test_narration_matches_the_graph():
     text = {s["id"]: s["text"] for s in json.loads((ROOT / "video" / "narration.json").read_text())["scenes"]}
     pii = next(a for a in d["assets"] if a["asset"] == "customer-pii")
     session = next(a for a in d["assets"] if a["asset"] == "session-ids")
-    assert f"{d['counts']['Service']} services, {d['counts']['Connection']} connections" in text["graph"]
-    assert f"{d['n_fallback']} of {len(d['connections'])} connections" in text["handshake"]
-    assert f"{d['handshakes']['agreement'].replace('/', ' of ')} real OpenSSL" in text["handshake"]
+    assert f"{d['counts']['Service']} services and {d['counts']['Connection']} connections" in text["site_hero"]
+    assert f"{d['n_fallback']} of {len(d['connections'])} connections" in text["site_handshake"]
+    assert f"{d['handshakes']['agreement'].replace('/', ' of ')} real OpenSSL" in text["site_handshake"]
     assert d["hero"]["client"] == "checkout" and d["hero"]["server"] == "kafka" and d["hero"]["negotiated"] == "X25519"
-    assert "Java 25" in text["handshake"] and d["hero"]["server_lib"] == "Java JSSE 25"
-    assert f"{pii['x']:g} years secret, plus {pii['y']:g} years" in text["exposure"]
-    assert f"minus {d['z']:g} years to {d['z_year']}" in text["exposure"] and "Five years at risk" in text["exposure"]
+    assert "Java 25" in text["site_handshake"] and d["hero"]["server_lib"] == "Java JSSE 25"
+    assert pii["hop"].endswith("->kafka") and "weakest hop runs to Kafka" in text["site_handshake"]
     assert pii["exposure"] == 5.0 and not session["at_risk"]
-    assert d["q3"]["degree_removed"] == 0.0 and "removes zero" in text["counterfactual"]
-    assert f"removes {d['q3']['best']['removed']:g} years" in text["counterfactual"]
+    assert d["q3"]["degree_removed"] == 0.0 and "removes zero" in text["site_fix"]
+    assert f"removes {d['q3']['best']['removed']:g} years" in text["site_fix"]
     e = d["experiment"]
     assert f"Over {e['seeds']} seeded runs" in text["agents"] and f"file {e['A']['false_done']:g} false dones" in text["agents"]
     assert e["A"]["broken_peak"] > 0 and e["C"]["false_done"] == 0 and e["C"]["broken_peak"] == 0

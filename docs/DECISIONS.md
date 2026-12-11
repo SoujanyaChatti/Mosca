@@ -263,3 +263,15 @@ model (Apache-2.0 weights, `kokoro-onnx` MIT), run locally by `video/tts.py`; vo
 Local rather than a cloud TTS so the script is not sent anywhere and no API key is needed. Its own
 venv (`video/.tts`, `video/requirements-tts.txt`) and model files (`video/.models`, downloaded once)
 are gitignored and outside the product. A human voice is still the better choice under the rules.
+
+## 2026-12-11 — Video shows the real explorer, not only slides
+
+User feedback: the video must demo the website, not just animated slides. 75 s of the 1:52 cut is
+now a real-time screen recording of `explorer/index.html` (the committed, unmodified page) in
+headless Chrome: `video/demo.mjs` moves a visible cursor and clicks the real controls (z preset,
+timeline row → graph trace, Replay handshake, fallback picker, Fix first → what-if → headline
+recomputes to 3.5 years), each action waiting for its narration cue. Chrome's screencast frames are
+timestamped and resampled to 30 fps, then laid over the animation track at their slot. Injected only
+as recording aids: the cursor, a "screen recording" chip (first 5 s) and the red wipe. Kept animated:
+the opening hook, the agents/experiment section and the close, which the explorer does not show.
+The recording runs in real time, so it is not frame-identical between renders (the animation is).
