@@ -254,3 +254,12 @@ Python. The user granted full permission for this work. Disclosed in the README'
 the voice is synthetic and the code was written by Claude Code; no generative media model was used.
 Caveat for the user: the rules want the video to be the entrant's own work, so the disclosure must
 go in the submission, and re-recording the narration in a team member's voice is the safer option.
+
+## 2026-12-11 — Video voice: Kokoro instead of macOS `say`
+
+The `say` voice sounded robotic (user feedback). Switched to Kokoro-82M, an open-weight neural TTS
+model (Apache-2.0 weights, `kokoro-onnx` MIT), run locally by `video/tts.py`; voice `af_heart`
+(rated highest in Kokoro's own voice grades), speed 1.08 to keep the cut under 2:00 (1:58.0).
+Local rather than a cloud TTS so the script is not sent anywhere and no API key is needed. Its own
+venv (`video/.tts`, `video/requirements-tts.txt`) and model files (`video/.models`, downloaded once)
+are gitignored and outside the product. A human voice is still the better choice under the rules.

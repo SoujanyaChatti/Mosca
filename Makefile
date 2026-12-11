@@ -35,8 +35,9 @@ figures: $(VENV)/.ok         ## redraw figures from results/experiment.json
 explorer: $(VENV)/.ok        ## graph + Q1–Q4 -> explorer/index.html (self-contained, offline)
 	@$(RUN) -m mosca.cli explorer --store $(STORE)
 
-video: $(VENV)/.ok           ## 2-min demo video -> video/out/mosca-demo.mp4 (needs Node 18+, Chrome; voice: macOS `say`)
+video: $(VENV)/.ok           ## 2-min demo video -> video/out/mosca-demo.mp4 (needs Node 18+, Chrome; voice: Kokoro TTS, local)
 	@$(RUN) video/build_data.py
+	@test -x video/.tts/bin/python || ($(PY_SYS) -m venv video/.tts && video/.tts/bin/pip install -q -r video/requirements-tts.txt)
 	@cd video && npm ci --silent && node render.mjs plan && node render.mjs render
 
 RELATE ?= $(shell command -v relate 2>/dev/null || echo $(HOME)/.local/bin/relate)

@@ -1,11 +1,10 @@
 {
- "voice": "Daniel",
- "rate": 186,
- "note": "text = captions (what is said); speak = the same words spelled for the macOS voice. Every figure is read from video/data.js.",
+ "voice": "af_heart",
+ "note": "text = captions (what is said); speak = the same words spelled for the voice ([[slnc N]] = N ms pause). Every figure is read from video/data.js.",
  "scenes": [
   {
    "id": "harvest",
-   "min": 9,
+   "min": 8.5,
    "text": "Somebody is recording your encrypted traffic today. When a quantum computer arrives, they read it. Harvest now, decrypt later.",
    "speak": "Somebody is recording your encrypted traffic, today. When a quantum computer arrives, they read it. [[slnc 250]] Harvest now. Decrypt later.",
    "cues": {
@@ -33,7 +32,7 @@
    "id": "graph",
    "min": 6,
    "text": "We loaded a real system, the OpenTelemetry Demo, into one Relate file: 18 services, 24 connections, every TLS library and the post-quantum groups it really offers.",
-   "speak": "We loaded a real system, the Open Telemetry demo, into one Relate file. Eighteen services. Twenty-four connections. Every TLS library, and the post-quantum groups it really offers.",
+   "speak": "We loaded a real system, the OpenTelemetry demo, into one Relate file. Eighteen services. Twenty-four connections. Every TLS library, and the post-quantum groups it really offers.",
    "cues": {
     "real": "We loaded",
     "file": "into one Relate",
@@ -47,7 +46,7 @@
    "id": "handshake",
    "min": 6,
    "text": "Checkout runs Go, which offers hybrid ML-KEM by default. Kafka runs Java 25, which accepts none of it. The handshake still succeeds, on plain X25519, silently. 10 of 24 connections do this. 20 of 20 real OpenSSL handshakes confirm it.",
-   "speak": "Checkout runs Go, which offers hybrid M L kem by default. Kafka runs Java twenty-five, which accepts none of it. [[slnc 150]] The handshake still succeeds. On plain X 25519. Silently. [[slnc 200]] Ten of twenty-four connections do this. Twenty of twenty real Open S S L handshakes confirm it.",
+   "speak": "Checkout runs Go, which offers hybrid M-L-Kem by default. Kafka runs Java twenty-five, which accepts none of it. [[slnc 150]] The handshake still succeeds. On plain X twenty-five five nineteen. Silently. [[slnc 200]] Ten of twenty-four connections do this. Twenty of twenty real Open S-S-L handshakes confirm it.",
    "cues": {
     "go": "Checkout runs",
     "kafka": "Kafka runs",
@@ -63,7 +62,7 @@
    "id": "exposure",
    "min": 6,
    "text": "Which data is exposed first? Customer email and address: 10 years secret, plus 2 years of migration, the longest upgrade chain, computed in Cypher, minus 7 years to 2033. Five years at risk. Session IDs: safe.",
-   "speak": "Which data is exposed first? Customer email and address. Ten years secret, plus two years of migration, the longest upgrade chain, computed in Cypher, minus seven years to twenty thirty-three. [[slnc 100]] Five years at risk. [[slnc 150]] Session I Ds: safe.",
+   "speak": "Which data is exposed first? Customer email and address. Ten years secret, plus two years of migration, the longest upgrade chain, computed in Cypher, minus seven years to twenty thirty-three. [[slnc 100]] Five years at risk. [[slnc 150]] Session I-Ds: safe.",
    "cues": {
     "q": "Which data",
     "pii": "Customer email",
@@ -110,14 +109,16 @@
    "id": "close",
    "min": 6,
    "text": "Two migration waves, done before NIST's 2030 deadline. One Relate file. No API keys. make demo. This is Mosca.",
-   "speak": "Two migration waves, done before NIST's twenty thirty deadline. [[slnc 200]] One Relate file. No A P I keys. Make demo. [[slnc 250]] This is Mosca.",
+   "speak": "Two migration waves, done before NIST's twenty thirty deadline. [[slnc 200]] One Relate file. No A-P-I keys. Make demo. [[slnc 250]] This is Mosca.",
    "cues": {
     "waves": "Two migration",
     "file": "One Relate",
-    "keys": "No A P I",
+    "keys": "No A-P-I",
     "demo": "Make demo",
     "mosca": "This is Mosca"
    }
   }
- ]
+ ],
+ "engine": "kokoro",
+ "speed": 1.08
 }
