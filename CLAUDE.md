@@ -1,6 +1,6 @@
 # CLAUDE.md — working rules for building Mosca
 
-The full spec is in `PRD.md`. Read §0, §1, §4–§6 and §13 before writing code. Build milestone by milestone; never start a milestone before the previous gate passes.
+Start with `README.md` (what Mosca is and how it uses Relate), `docs/CRYPTO_MODEL.md` and `docs/DECISIONS.md` (the dated design log; the original spec, `PRD.md`, is in git history).
 
 ## Mission
 Win the Relate by Neo4j Hackathon (submit by Dec 11, 20:00 IST). Judges are Neo4j/Relate engineers who will clone and run the repo. 70 of 100 points reward Relate working, completeness and reproducibility. Polish what exists before adding anything new.
@@ -20,11 +20,11 @@ Win the Relate by Neo4j Hackathon (submit by Dec 11, 20:00 IST). Judges are Neo4
 ## Every change
 - Write or update the test first for any query or model function (negotiation, exposure, claims).
 - Keep `make demo` and `make test` green. End each day with both green and changes pushed.
-- Record any decision, surprise or deviation from `PRD.md` in `docs/DECISIONS.md` (date, decision, why).
-- Ask before adding a dependency not listed in PRD §5.1.
+- Record any decision or surprise in `docs/DECISIONS.md` (date, decision, why).
+- Ask before adding a dependency not already in `pyproject.toml`.
 
 ## Scope discipline
-- MUST items first (PRD §3). Cut order if behind: COULD → extension packaging → waves → handshake verification → authenticity metric.
+- Polish and verify what exists before adding features.
 - Never cut: the four core items (real-data graph, Q1 exposure, Q2 fallback, Q3 counterfactual), broker + atomic claims, MCP, `make demo`, the A-vs-C experiment, README, video.
 - Report experiment results truthfully, including weak or negative ones.
 

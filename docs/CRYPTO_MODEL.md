@@ -1,7 +1,7 @@
 # Mosca crypto model
 
 What Mosca computes, what it assumes, and where the model stops. Status: **pending review by a
-security engineer (PRD M5)**.
+security engineer**.
 
 ## Two axes, never mixed
 

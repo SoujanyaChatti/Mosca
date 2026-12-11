@@ -1,4 +1,4 @@
-"""Run the A/B/C experiment (PRD §7): 30 seeds × conditions × p_strict sweep -> results/ + figures.
+"""Run the A/B/C experiment (README: "Does the graph help agents?"): 30 seeds × conditions × p_strict sweep -> results/ + figures.
 
 Deterministic: same config -> identical results/experiment.json (no timestamps inside).
 Every trial works on a temp copy of store/mosca.rl; the committed store is never written.
