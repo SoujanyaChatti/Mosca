@@ -8,6 +8,9 @@
 post-quantum, tests every fix in a rolled-back transaction, and stops AI coding agents from breaking
 each other's crypto changes.**
 
+<sub>Measured on the OpenTelemetry Demo (18 services, 24 connections) in a "TLS 1.3 on every hop" scenario,
+with each side's real library and config. As shipped, its internal hops are plaintext.</sub>
+
 [![ci](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 ![Relate: single file](https://img.shields.io/badge/Relate-single--file%20store-e4002b)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-111)
