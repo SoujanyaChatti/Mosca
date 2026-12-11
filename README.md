@@ -8,8 +8,11 @@
 post-quantum, tests every fix in a rolled-back transaction, and stops AI coding agents from breaking
 each other's crypto changes.**
 
-<sub>Measured on the OpenTelemetry Demo (18 services, 24 connections) in a "TLS 1.3 on every hop" scenario,
-with each side's real library and config. As shipped, its internal hops are plaintext.</sub>
+**Checked against reality: 20 of 20 real OpenSSL handshakes agree with Mosca's model.**
+
+<sub>The graph is the real OpenTelemetry Demo (18 services, 24 connections): real code, real Dockerfiles,
+real TLS libraries and configs, each edge cited to a file and line. One thing is a scenario: TLS 1.3 on
+every hop. As shipped, the demo's internal hops are plaintext.</sub>
 
 [![ci](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 ![Relate: single file](https://img.shields.io/badge/Relate-single--file%20store-e4002b)
@@ -25,6 +28,19 @@ with each side's real library and config. As shipped, its internal hops are plai
 
 ---
 
+### See it in Relate in one command (no clone)
+
+```bash
+curl -sSfL https://relatedb.ai/install.sh | sh     # Relate CLI, signature-checked
+relate --load https://github.com/SoujanyaChatti/Mosca/raw/main/store/mosca.rl \
+  "MATCH (c:Connection {fallback: true})-[:CLIENT]->(a:Service), (c)-[:SERVER]->(b:Service)
+   RETURN a.name AS client, b.name AS server, c.group AS negotiated, c.reason AS why"
+```
+
+Ten rows come back: every connection that falls back to breakable key exchange, and why, e.g.
+`checkout → kafka · X25519 · server library has no PQ group`. The store is fetched to a temp copy and
+loaded in memory; nothing is written.
+
 ## Why this needs a graph
 
 Encrypted traffic recorded today can be read once a quantum computer exists ("harvest now, decrypt
@@ -33,6 +49,10 @@ later"), and NIST deprecates today's key exchange after 2030. So teams are upgra
 connection support it. When they don't, the connection quietly falls back to the old, breakable
 kind, with no error and no log line. A scanner that reads one repo can't see that; the risk lives
 **between** services.
+
+**Who it's for:** the platform or security team that has to answer *"which of our data is still
+readable if a quantum computer arrives in 2030, and what do we fix first?"* before NIST's 2030
+deprecation, while AI coding agents are already changing crypto settings across the repo.
 
 Mosca puts the services, their connections, their TLS stacks, the data each hop carries and the
 upgrade tasks into **one Relate graph**, and uses it three ways:
