@@ -1,0 +1,110 @@
+{
+ "voice": "af_heart",
+ "note": "text = captions (what is said); speak = the same words spelled for the voice ([[slnc N]] = N ms pause). Every figure is read from video/data.js.",
+ "scenes": [
+  {
+   "id": "harvest",
+   "min": 8.5,
+   "text": "Somebody is recording your encrypted traffic today. When a quantum computer arrives, they read it. Harvest now, decrypt later.",
+   "speak": "Somebody is recording your encrypted traffic, today. When a quantum computer arrives, they read it. [[slnc 250]] Harvest now. Decrypt later.",
+   "cues": {
+    "quantum": "When a quantum",
+    "harvest": "Harvest now",
+    "decrypt": "Decrypt later"
+   }
+  },
+  {
+   "id": "site_hero",
+   "kind": "web",
+   "text": "This is Mosca's explorer, built from one Relate file that holds a real system: 18 services and 24 connections. The headline is computed from the graph. Change the year a quantum computer arrives, and every number recomputes.",
+   "speak": "This is Mosca's explorer, built from one Relate file that holds a real system: eighteen services, and twenty-four connections. [[slnc 150]] The headline is computed from the graph. [[slnc 100]] Change the year a quantum computer arrives, and every number recomputes.",
+   "cues": {
+    "computed": "The headline",
+    "year": "Change the year"
+   },
+   "min": 15.5
+  },
+  {
+   "id": "site_timeline",
+   "kind": "web",
+   "text": "Each row is Mosca's inequality: x, years the data must stay secret, plus y, years to migrate, computed in Cypher from the chain of upgrades, minus z. Red means readable while still secret.",
+   "speak": "Each row is Mosca's inequality. x, years the data must stay secret, plus y, years to migrate, computed in Cypher from the chain of upgrades, [[slnc 100]] minus z. [[slnc 150]] Red means readable, while still secret.",
+   "cues": {
+    "row": "Each row",
+    "x": "x, years",
+    "y": "plus y",
+    "z": "minus z",
+    "red": "Red means"
+   },
+   "min": 6
+  },
+  {
+   "id": "site_graph",
+   "kind": "web",
+   "text": "Click customer PII, and the graph traces every hop it crosses. Each connection is its own node in Relate, linked to both sides' TLS stacks and the data it carries.",
+   "speak": "Click customer P-I-I, and the graph traces every hop it crosses. [[slnc 150]] Each connection is its own node in Relate, linked to both sides' TLS stacks, and the data it carries.",
+   "cues": {
+    "click": "Click customer",
+    "node": "Each connection"
+   },
+   "min": 12
+  },
+  {
+   "id": "site_handshake",
+   "kind": "web",
+   "text": "Its weakest hop runs to Kafka. Checkout offers hybrid ML-KEM; Kafka, on Java 25, accepts none. They settle on X25519, silently. 10 of 24 connections do this, and 20 of 20 real OpenSSL handshakes agree.",
+   "speak": "Its weakest hop runs to Kafka. [[slnc 100]] Checkout offers hybrid M-L-Kem. Kafka, on Java twenty-five, accepts none. They settle on X twenty-five five nineteen. Silently. [[slnc 150]] Ten of twenty-four connections do this, and twenty of twenty real Open S-S-L handshakes agree.",
+   "cues": {
+    "weak": "Its weakest",
+    "offer": "Checkout offers",
+    "settle": "They settle",
+    "ten": "Ten of"
+   },
+   "min": 6
+  },
+  {
+   "id": "site_fix",
+   "kind": "web",
+   "text": "What to fix first? Counting connections picks a config that removes zero. Mosca applies each upgrade in a Relate transaction, recomputes, and rolls back. Kafka with fraud detection removes 3.25 years, and the store never changes.",
+   "speak": "What to fix first? [[slnc 100]] Counting connections picks a config that removes zero. [[slnc 150]] Mosca applies each upgrade in a Relate transaction, recomputes, and rolls back. Kafka with fraud detection removes three and a quarter years. [[slnc 100]] And the store never changes.",
+   "cues": {
+    "q": "What to fix",
+    "count": "Counting connections",
+    "tx": "Mosca applies",
+    "best": "Kafka with",
+    "store": "And the store"
+   },
+   "min": 17
+  },
+  {
+   "id": "agents",
+   "min": 6,
+   "text": "Agents ask the graph before touching crypto. Make checkout post-quantum only? HOLD: Kafka would break. Over 30 seeded runs, isolated agents file 2 false dones every run and break connections. With the graph and transactional claims: zero. Slower, and we report that too.",
+   "speak": "Agents ask the graph before touching crypto. Make checkout post-quantum only? [[slnc 100]] Hold. Kafka would break. [[slnc 200]] Over thirty seeded runs, isolated agents file two false dones, every run, and break connections. With the graph and transactional claims: zero. [[slnc 100]] Slower. And we report that, too.",
+   "cues": {
+    "ask": "Agents ask",
+    "prompt": "Make checkout",
+    "hold": "Hold.",
+    "runs": "Over thirty",
+    "A": "isolated agents",
+    "C": "With the graph",
+    "slow": "Slower"
+   }
+  },
+  {
+   "id": "close",
+   "min": 6,
+   "text": "Two migration waves, done before NIST's 2030 deadline. One Relate file. No API keys. make demo. This is Mosca.",
+   "speak": "Two migration waves, done before NIST's twenty thirty deadline. [[slnc 200]] One Relate file. No A-P-I keys. Make demo. [[slnc 250]] This is Mosca.",
+   "cues": {
+    "waves": "Two migration",
+    "file": "One Relate",
+    "keys": "No A-P-I",
+    "demo": "Make demo",
+    "mosca": "This is Mosca"
+   }
+  }
+ ],
+ "engine": "kokoro",
+ "speed": 1.08
+}

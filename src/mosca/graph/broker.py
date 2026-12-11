@@ -199,7 +199,10 @@ class Broker:
         m = _WRITE_KEYWORDS.search(cypher)
         if m:
             return Refusal("write keyword rejected in read-only query", keyword=m.group(1).upper()).as_dict()
-        rows = self.read(lambda tx: tx.run(cypher, params))
+        try:
+            rows = self.read(lambda tx: tx.run(cypher, params))
+        except relate.Error as e:  # syntax / semantic errors come back as a structured refusal
+            return Refusal("query failed", error=str(e).strip()).as_dict()
         return {"ok": True, "rows": [_plain(r) for r in rows[:limit]], "truncated": len(rows) > limit}
 
 

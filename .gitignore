@@ -10,3 +10,8 @@ store/*.lock
 .DS_Store
 .env.local
 store/*.session.rl
+store/*.auth-token
+video/node_modules/
+video/out/
+video/.tts/
+video/.models/

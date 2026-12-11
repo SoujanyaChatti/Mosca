@@ -1,4 +1,4 @@
-"""Negotiation truth table (PRD §9)."""
+"""Negotiation truth table (docs/CRYPTO_MODEL.md)."""
 from mosca.model.negotiate import Stack, groups_for, missing_side, negotiate
 
 PQ_DEFAULT = Stack(("X25519MLKEM768", "X25519", "secp256r1"), ("X25519MLKEM768", "X25519", "secp256r1"))

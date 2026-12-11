@@ -1,4 +1,4 @@
-"""Run the A/B/C experiment (PRD §7): 30 seeds × conditions × p_strict sweep -> results/ + figures.
+"""Run the A/B/C experiment (README: "Does the graph help agents?"): 30 seeds × conditions × p_strict sweep -> results/ + figures.
 
 Deterministic: same config -> identical results/experiment.json (no timestamps inside).
 Every trial works on a temp copy of store/mosca.rl; the committed store is never written.
@@ -28,7 +28,7 @@ INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 
 def priority_order(store: Path, z_year: int) -> tuple[list[str], dict]:
     """Agents B/C read the graph's own Q3 ranking once at the start of a trial."""
-    with Broker.open(store) as b:
+    with Broker.open(store, read_only=True) as b:
         r = counterfactual.rank(b, z_year)
         tasks = b.query("tasks")
     order: list[str] = []

@@ -134,7 +134,10 @@ def complete(b: Broker, task_id: str | list[str], agent: str, evidence: str = "c
 
 
 def whatif(b: Broker, task_ids: list[str], z_year: int = 2033) -> dict:
-    w = counterfactual.whatif(b, task_ids, z_year)
+    try:
+        w = counterfactual.whatif(b, task_ids, z_year)
+    except Refusal as r:
+        return r.as_dict()
     return _plain({"tasks": w["tasks"], "exposure_removed": w["removed"], "connections_now_pq": w["connections_now_pq"],
                    "before": [(a["asset"], a["exposure"]) for a in w["before"]],
                    "after": [(a["asset"], a["exposure"]) for a in w["after"]], "rolled_back": True})

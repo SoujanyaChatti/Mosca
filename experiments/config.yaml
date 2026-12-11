@@ -1,4 +1,4 @@
-# A/B/C experiment (PRD §7). Seeded and deterministic: same config -> identical results.
+# A/B/C experiment (see README, "Does the graph help agents?"). Seeded and deterministic: same config -> identical results.
 seeds: 30
 agents: 4                     # K rule-based agents
 work_steps: [2, 5]            # each task takes 2-5 steps (claim -> work -> complete)

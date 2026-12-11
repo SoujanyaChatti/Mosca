@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mosca — 2-minute demo video (animation source)</title>
+<!--
+  The demo video's animation, drawn frame by frame. seek(t) renders time t (seconds) and is a
+  pure function of t: render.mjs captures one frame per seek. Every figure comes from data.js,
+  which video/build_data.py exports from store/mosca.rl and results/. Nothing here is typed in.
+  Preview: open this file in a browser (space = play/pause, ←/→ = ±2 s, 1–8 = jump to scene).
+-->
+<script src="data.js"></script>
+<script src="timeline.js"></script>
+<style>
+  :root { --red:#e4002b; --ink:#111; --paper:#fff; --mute:#8a8a8a; --line:#e6e6e6; --dark:#0b0b0c;
+          --sans:"Helvetica Neue",Helvetica,Arial,sans-serif; --mono:"SF Mono",Menlo,Consolas,monospace; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { background:#000; overflow:hidden; height:100%; }
+  #stage { position:absolute; left:0; top:0; width:1920px; height:1080px; overflow:hidden; background:var(--paper);
+           font-family:var(--sans); color:var(--ink); transform-origin:0 0; -webkit-font-smoothing:antialiased; }
+  .scene { position:absolute; inset:0; display:none; }
+  .dark { background:var(--dark); color:#f2f2f2; }
+  .abs { position:absolute; }
+  .kicker { font-size:22px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--red); }
+  .h1 { font-size:64px; font-weight:700; letter-spacing:-.02em; line-height:1.05; }
+  .mono { font-family:var(--mono); }
+  .tag { font-family:var(--mono); font-size:18px; color:var(--mute); }
+  .chip { display:inline-block; font-family:var(--mono); font-size:22px; padding:8px 14px; border:2px solid currentColor; border-radius:6px; white-space:nowrap; }
+  svg text { font-family:var(--sans); }
+  #chrome { position:absolute; inset:0; pointer-events:none; z-index:50; }
+  #brand { position:absolute; left:56px; top:40px; font-size:24px; font-weight:800; letter-spacing:.02em; display:flex; align-items:center; gap:10px; }
+  #brand i { width:12px; height:12px; border-radius:50%; background:var(--red); display:inline-block; }
+  #foot { position:absolute; left:56px; bottom:36px; font-family:var(--mono); font-size:16px; color:var(--mute); }
+  #wipe { position:absolute; top:0; bottom:0; width:1920px; background:var(--red); z-index:60; transform:translateX(-100%); }
+  #hud { position:fixed; right:8px; bottom:8px; font:12px var(--mono); color:#888; z-index:99; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="chrome"><div id="brand"><i></i>MOSCA</div><div id="foot"></div></div>
+  <div id="wipe"></div>
+</div>
+<div id="hud"></div>
+<script>
+"use strict";
+const M = window.MOSCA;
+const TL = window.TIMELINE;
+const stage = document.getElementById("stage");
+const NS = "http://www.w3.org/2000/svg";
+
+/* ---------- tiny helpers (deterministic, no CSS transitions) ---------- */
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const pr = (t, a, d = 0.6) => cl((t - a) / d);               // progress of a d-second beat starting at a
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, x) => a + (b - a) * x;
+function el(tag, attrs = {}, parent, html) {
+  const svg = ["svg","g","path","line","rect","circle","text","tspan","defs","pattern","marker","polygon"].includes(tag);
+  const e = svg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "style" && typeof v === "object") Object.assign(e.style, v);
+    else if (k === "class") e.setAttribute("class", v);
+    else e.setAttribute(k, v);
+  }
+  if (html !== undefined) e.innerHTML = html;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function at(e, x, y, w) { Object.assign(e.style, {left: x + "px", top: y + "px"}); if (w) e.style.width = w + "px"; return e; }
+function show(e, t, t0, d = .55, dy = 28) {        // fade + rise in at t0
+  const p = eo(pr(t, t0, d));
+  e.style.opacity = p; e.style.transform = `translateY(${(1 - p) * dy}px)`; return p;
+}
+function hide(e, t, t0, d = .4) { const p = pr(t, t0, d); e.style.opacity = (parseFloat(e.style.opacity) || 0) * (1 - p); return p; }
+function vis(e, on) { e.style.opacity = on ? 1 : 0; }
+const fmt = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* ---------- scenes ---------- */
+const SCENES = {};
+
+/* 1. Harvest now, decrypt later ------------------------------------------------------------ */
+SCENES.harvest = {
+  dark: true,
+  build(root) {
+    const rows = [];
+    const hex = "0123456789abcdef";
+    for (let i = 0; i < 24; i++) {
+      let s = ""; for (let j = 0; j < 240; j++) s += hex[Math.floor(rnd() * 16)] + (j % 4 === 3 ? " " : "");
+      const r = at(el("div", {class: "abs mono", style: {fontSize: "26px", color: "#2b2b2e", whiteSpace: "nowrap"}}, root, s), 0, 14 + i * 44);
+      rows.push({e: r, v: 30 + rnd() * 80, dir: i % 2 ? 1 : -1});
+    }
+    const veil = at(el("div", {class: "abs", style: {inset: 0, background: "radial-gradient(ellipse at center, rgba(11,11,12,.55) 0%, rgba(11,11,12,.96) 70%)"}}, root), 0, 0);
+    veil.style.width = "1920px"; veil.style.height = "1080px";
+    const rec = at(el("div", {class: "abs mono", style: {fontSize: "24px", color: "#f2f2f2", display: "flex", gap: "14px", alignItems: "center", whiteSpace: "nowrap"}}, root,
+      `<i style="width:18px;height:18px;border-radius:50%;background:var(--red);display:inline-block"></i><span>REC</span><span class="tc" style="color:#888"></span>`), 1420, 44);
+    const l1 = at(el("div", {class: "abs", style: {fontSize: "60px", fontWeight: 700, letterSpacing: "-.02em"}}, root,
+      "Somebody is recording your encrypted traffic."), 180, 380);
+    const l2 = at(el("div", {class: "abs", style: {fontSize: "60px", fontWeight: 700, letterSpacing: "-.02em", color: "#9a9a9a"}}, root,
+      "When a quantum computer arrives, they read it."), 180, 470);
+    const big1 = at(el("div", {class: "abs", style: {fontSize: "170px", fontWeight: 800, letterSpacing: "-.045em", lineHeight: 1}}, root, "Harvest now."), 170, 300);
+    const big2 = at(el("div", {class: "abs", style: {fontSize: "170px", fontWeight: 800, letterSpacing: "-.045em", lineHeight: 1, color: "var(--red)"}}, root, "Decrypt later."), 170, 490);
+    const sub = at(el("div", {class: "abs tag", style: {fontSize: "24px"}}, root,
+      `NIST IR 8547: quantum-vulnerable key exchange deprecated after ${M.nist.deprecated_after}, disallowed after ${M.nist.disallowed_after}`), 180, 720);
+    return {rows, rec, l1, l2, big1, big2, sub};
+  },
+  update(s, t, S) {
+    const c = S.cues;
+    s.rows.forEach((r, i) => {
+      const x = ((t * r.v * r.dir) % 1200 + 1200) % 1200;
+      r.e.style.transform = `translateX(${-x}px)`;
+      r.e.style.color = t > c.decrypt ? `rgba(228,0,43,${.18 + .12 * Math.sin(i + t * 3)})` : "#2b2b2e";
+    });
+    s.rec.querySelector("i").style.opacity = Math.floor(t * 1.6) % 2 ? .25 : 1;
+    const secs = Math.floor(t); s.rec.querySelector(".tc").textContent = `2026-12-06  00:00:${String(secs).padStart(2, "0")}`;
+    show(s.l1, t, .3); show(s.l2, t, c.quantum);
+    if (t > c.harvest - .3) { hide(s.l1, t, c.harvest - .3); hide(s.l2, t, c.harvest - .3); }
+    const p1 = eo(pr(t, c.harvest, .5)); s.big1.style.opacity = p1; s.big1.style.transform = `translateX(${(1 - p1) * -60}px)`;
+    const p2 = eo(pr(t, c.decrypt, .5)); s.big2.style.opacity = p2; s.big2.style.transform = `translateX(${(1 - p2) * 60}px)`;
+    show(s.sub, t, c.decrypt + .6);
+  }
+};
+
+/* 2. Mosca's inequality, then the timeline --------------------------------------------------- */
+SCENES.inequality = {
+  build(root) {
+    const pii = M.assets.find(a => a.asset === "customer-pii");
+    const kick = at(el("div", {class: "abs kicker"}, root, "Mosca's inequality"), 180, 150);
+    const f = at(el("div", {class: "abs", style: {fontSize: "230px", fontWeight: 800, letterSpacing: "-.04em", display: "flex", gap: "40px", transformOrigin: "0 0"}}, root), 170, 230);
+    const parts = ["x", "+", "y", ">", "z"].map((ch, i) => el("span", {style: {color: ch === ">" ? "var(--red)" : "inherit", display: "inline-block"}}, f, ch));
+    // timeline: years base..base+14 mapped onto 1500px
+    const X0 = 300, PX = 1440 / 14, yr = v => X0 + (v - M.base_year) * PX;
+    const svg = el("svg", {width: 1920, height: 1080, class: "abs", style: {left: 0, top: 0}}, root);
+    const defs = el("defs", {}, svg);
+    const pat = el("pattern", {id: "hatch", width: 14, height: 14, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)"}, defs);
+    el("rect", {width: 14, height: 14, fill: "#e4002b"}, pat); el("line", {x1: 0, y1: 0, x2: 0, y2: 14, stroke: "#fff", "stroke-width": 5, "stroke-opacity": .35}, pat);
+    const axis = el("g", {}, svg);
+    el("line", {x1: X0, x2: X0 + 1440, y1: 900, y2: 900, stroke: "#111", "stroke-width": 2}, axis);
+    for (let v = M.base_year; v <= M.base_year + 14; v++) {
+      el("line", {x1: yr(v), x2: yr(v), y1: 900, y2: v % 2 ? 908 : 916, stroke: "#111", "stroke-width": 2}, axis);
+      if (v % 2 === 0) el("text", {x: yr(v), y: 948, "text-anchor": "middle", "font-size": 24, fill: "#111"}, axis).textContent = v;
+    }
+    const rowY = {y: 560, x: 700};
+    const yBar = el("rect", {x: yr(M.base_year), y: rowY.y, height: 70, width: pii.y * PX, fill: "#fff", stroke: "#111", "stroke-width": 3, "stroke-dasharray": "10 8"}, svg);
+    const yLab = el("text", {x: X0 - 30, y: rowY.y + 46, "text-anchor": "end", "font-size": 44, "font-weight": 800}, svg); yLab.textContent = "y";
+    const yTxt = el("text", {x: yr(M.base_year + pii.y) + 24, y: rowY.y + 30, "font-size": 26, fill: "#111"}, svg);
+    const yTxt2 = el("text", {x: X0, y: rowY.y + 104, "font-size": 21, fill: "#8a8a8a", "font-family": "var(--mono)"}, svg);
+    const xBar = el("rect", {x: yr(M.base_year), y: rowY.x, height: 70, width: pii.x * PX, fill: "#111"}, svg);
+    const xLab = el("text", {x: X0 - 30, y: rowY.x + 46, "text-anchor": "end", "font-size": 44, "font-weight": 800}, svg); xLab.textContent = "x";
+    const xTxt = el("text", {x: 0, y: rowY.x + 45, "font-size": 26, fill: "#fff"}, svg);
+    const over = el("rect", {x: yr(M.z_year), y: rowY.x, height: 70, width: 0, fill: "url(#hatch)"}, svg);
+    const zLine = el("line", {x1: yr(M.z_year), x2: yr(M.z_year), y1: 500, y2: 900, stroke: "#e4002b", "stroke-width": 5}, svg);
+    const zTxt = el("text", {x: yr(M.z_year) + 16, y: 520, "font-size": 26, fill: "#e4002b", "font-weight": 700}, svg);
+    zTxt.textContent = `z → ${M.z_year}: quantum computer arrives [assumed]`;
+    const ovTxt = at(el("div", {class: "abs", style: {fontSize: "34px", fontWeight: 800, color: "var(--red)"}}, root,
+      `${fmt(pii.exposure)} years exposed`), yr(M.z_year) + 10, rowY.x + 84);
+    const eq = at(el("div", {class: "abs mono", style: {fontSize: "26px", color: "#111"}}, root,
+      `customer-pii: ${pii.x} + ${pii.y.toFixed(1)} − ${M.z.toFixed(0)} = ${fmt(pii.exposure)}y`), yr(M.z_year) + 10, rowY.x + 132);
+    const guess = at(el("div", {class: "abs", style: {fontSize: "44px", fontWeight: 700, textAlign: "right"}}, root,
+      `Everyone guesses <span style="font-weight:800">y</span>.<br><span style="color:var(--red)">Mosca computes it.</span>`), 1180, 150, 560);
+    return {pii, kick, f, parts, yBar, yTxt, yTxt2, yLab, xBar, xLab, xTxt, over, zLine, zTxt, ovTxt, eq, guess, yr, PX, rowY};
+  },
+  update(s, t, S) {
+    const c = S.cues, pii = s.pii;
+    show(s.kick, t, .1);
+    s.parts.forEach((p, i) => { const q = eo(pr(t, c.ineq + i * .12, .5)); p.style.opacity = q; p.style.transform = `translateY(${(1 - q) * 80}px)`; });
+    const shrink = eio(pr(t, c.x - .2, .7));                  // formula moves up and shrinks
+    s.f.style.transform = `translate(${0}px, ${-30 * shrink}px) scale(${lerp(1, .42, shrink)})`;
+    // x row
+    const px = eo(pr(t, c.x, .7));
+    const ySlide = eio(pr(t, c.y + .3, .8));                // x bar slides right to start after y
+    const xStart = s.yr(M.base_year + pii.y * ySlide);
+    s.xBar.setAttribute("x", xStart); s.xBar.setAttribute("width", pii.x * s.PX * px);
+    s.xLab.style.opacity = px; s.xBar.style.opacity = px ? 1 : 0;
+    s.xTxt.setAttribute("x", xStart + 24); s.xTxt.style.opacity = pr(t, c.x + .5, .4);
+    s.xTxt.textContent = `x = ${pii.x} years secret [assumed]`;
+    // y row
+    const py = eo(pr(t, c.y, .6));
+    s.yBar.style.opacity = py; s.yLab.style.opacity = py; s.yTxt.style.opacity = py;
+    s.yBar.setAttribute("width", pii.y * s.PX * py);
+    const computed = t >= c.graph;
+    s.yTxt.textContent = computed ? `y = ${pii.y.toFixed(1)} years [computed from the graph]` : "y = how long migration takes";
+    s.yTxt2.textContent = computed ? `${pii.hop} → ${pii.chain.join(" → ")}` : "";
+    s.yTxt2.style.opacity = pr(t, c.graph, .5);
+    const fill = eo(pr(t, c.graph, .6));
+    s.yBar.setAttribute("fill", fill > .5 ? "#111" : "#fff");
+    s.yBar.setAttribute("stroke-dasharray", fill > .5 ? "0" : "10 8");
+    // z
+    const pz = eo(pr(t, c.z, .6));
+    s.zLine.setAttribute("y1", lerp(900, 500, pz)); s.zLine.style.opacity = pz ? 1 : 0; s.zTxt.style.opacity = pr(t, c.z + .3, .4);
+    // overlap
+    const po = eio(pr(t, c.late, .8));
+    const end = s.yr(M.base_year + pii.y + pii.x);
+    s.over.setAttribute("width", Math.max(0, (end - s.yr(M.z_year)) * po));
+    show(s.ovTxt, t, c.late + .5); show(s.eq, t, c.late + .9);
+    show(s.guess, t, c.guess);
+    s.guess.querySelector("span[style*='red']").style.opacity = pr(t, c.graph, .4);
+  }
+};
+
+/* 3. The graph: one Relate file ------------------------------------------------------------- */
+SCENES.graph = {
+  build(root) {
+    const names = M.services.map(s => s.name);
+    const E = M.connections.map(c => ({...c}));
+    // layering: longest path, back edges (cycles) broken by DFS from the entry service
+    const out = Object.fromEntries(names.map(n => [n, []]));
+    E.forEach(e => out[e.client].push(e));
+    const state = {}, back = new Set();
+    const dfs = n => { state[n] = 1; for (const e of out[n]) { if (state[e.server] === 1) back.add(e.id); else if (!state[e.server]) dfs(e.server); } state[n] = 2; };
+    dfs("load-generator"); names.forEach(n => { if (!state[n]) dfs(n); });
+    const fwd = E.filter(e => !back.has(e.id));
+    const L = Object.fromEntries(names.map(n => [n, 0]));
+    for (let k = 0; k < names.length; k++) fwd.forEach(e => { L[e.server] = Math.max(L[e.server], L[e.client] + 1); });
+    names.forEach(n => {                                        // pull secondary sources next to their first target
+      if (!fwd.some(e => e.server === n)) { const succ = fwd.filter(e => e.client === n).map(e => L[e.server]); if (succ.length) L[n] = Math.min(...succ) - 1; }
+    });
+    const cols = {}; names.forEach(n => (cols[L[n]] = cols[L[n]] || []).push(n));
+    const nCol = Math.max(...Object.keys(cols).map(Number)) + 1;
+    const P = {};
+    const X = i => 190 + i * (1500 / (nCol - 1));
+    for (let i = 0; i < nCol; i++) {
+      const col = cols[i] || [];
+      col.sort((a, b) => {                                       // barycentre of predecessors
+        const bc = n => { const ps = fwd.filter(e => e.server === n && P[e.client]).map(e => P[e.client].y); return ps.length ? ps.reduce((x, y) => x + y) / ps.length : 540; };
+        return bc(a) - bc(b) || a.localeCompare(b);
+      });
+      const gap = Math.min(118, 640 / Math.max(1, col.length - 1));
+      const off = col.length >= 3 && col.length % 2 ? gap / 2 : 0;   // keep straight edges off node centres
+      col.forEach((n, j) => { P[n] = {x: X(i), y: 540 + off + (j - (col.length - 1) / 2) * gap, L: i}; });
+    }
+    const svg = el("svg", {width: 1920, height: 1080, class: "abs", style: {left: 0, top: 0}}, root);
+    const gE = el("g", {}, svg), gN = el("g", {}, svg);
+    const edges = E.map(e => {
+      const a = P[e.client], b = P[e.server];
+      let d;
+      if (back.has(e.id)) d = `M${a.x},${a.y - 14} C${a.x - 40},${a.y - 140} ${b.x + 40},${b.y - 140} ${b.x},${b.y - 14}`;
+      else { const dx = (b.x - a.x) * .5; d = `M${a.x + 12},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x - 12},${b.y}`; }
+      const p = el("path", {d, fill: "none", stroke: "#111", "stroke-width": 2.5}, gE);
+      return {e, p, len: p.getTotalLength(), L: a.L};
+    });
+    const nodes = names.map(n => {
+      const g = el("g", {transform: `translate(${P[n].x},${P[n].y})`}, gN);
+      el("circle", {r: 11, fill: "#fff", stroke: "#111", "stroke-width": 3}, g);
+      const tx = el("text", {x: 0, y: -22, "text-anchor": "middle", "font-size": 22, "font-weight": 700, fill: "#111"}, g); tx.textContent = n;
+      const svc = M.services.find(s => s.name === n);
+      const lib = el("text", {x: 0, y: 38, "text-anchor": "middle", "font-size": 17, fill: "#8a8a8a", "font-family": "var(--mono)"}, g);
+      lib.textContent = svc.lib || "";
+      return {n, g, lib, L: P[n].L};
+    });
+    const file = at(el("div", {class: "abs", style: {display: "flex", alignItems: "center", gap: "18px"}}, root,
+      `<span class="chip" style="font-size:26px;color:var(--ink)">store/mosca.rl</span><span class="tag" style="font-size:22px">one Relate file · graph ${M.fingerprint}</span>`), 180, 120);
+    const pq = M.connections.filter(c => c.state === "pq").length;
+    const stats = [["services", M.counts.Service], ["connections", M.counts.Connection], ["TLS libraries", M.counts.TlsLib], ["crypto assets", M.counts.CryptoAsset]];
+    const statEls = stats.map(([k, v], i) => at(el("div", {class: "abs"}, root,
+      `<div class="n" style="font-size:72px;font-weight:800;letter-spacing:-.03em">0</div><div style="font-size:22px;color:#8a8a8a">${k}</div>`), 180 + i * 330, 900));
+    const legend = at(el("div", {class: "abs", style: {fontSize: "26px", display: "flex", gap: "36px", alignItems: "center"}}, root,
+      `<span><b style="display:inline-block;width:46px;border-top:4px solid #111;vertical-align:middle;margin-right:10px"></b>${pq} post-quantum</span>` +
+      `<span style="color:var(--red)"><b style="display:inline-block;width:46px;border-top:4px dashed var(--red);vertical-align:middle;margin-right:10px"></b>${M.connections.length - pq} classical: harvestable</span>`), 1180, 128);
+    return {edges, nodes, file, statEls, stats, legend};
+  },
+  update(s, t, S) {
+    const c = S.cues;
+    show(s.file, t, c.file);
+    s.nodes.forEach(n => { const p = eo(pr(t, c.real + .2 + n.L * .12, .45)); n.g.style.opacity = p; n.lib.style.opacity = pr(t, c.tls + n.L * .08, .4); });
+    s.edges.forEach((e, i) => {
+      const p = eio(pr(t, c.conn - .4 + e.L * .14 + (i % 4) * .05, .7));
+      const colour = t >= c.pq;
+      const classical = e.e.state !== "pq";
+      e.p.setAttribute("stroke", colour && classical ? "#e4002b" : colour ? "#111" : "#b8b8b8");
+      e.p.setAttribute("stroke-width", colour && classical ? 4 : 2.5);
+      if (colour && classical) { e.p.setAttribute("stroke-dasharray", "12 9"); e.p.setAttribute("stroke-dashoffset", -t * 40); }
+      else { e.p.setAttribute("stroke-dasharray", `${e.len}`); e.p.setAttribute("stroke-dashoffset", e.len * (1 - p)); }
+    });
+    const cues = [c.svc, c.conn, c.tls, c.pq];
+    s.statEls.forEach((e, i) => { const p = show(e, t, cues[i] - .1); e.querySelector(".n").textContent = Math.round(s.stats[i][1] * eo(pr(t, cues[i] - .1, 1))).toLocaleString("en-US"); });
+    show(s.legend, t, c.pq);
+  }
+};
+
+/* 4. The silent fallback handshake ---------------------------------------------------------- */
+SCENES.handshake = {
+  dark: true,
+  build(root) {
+    const h = M.hero;
+    const isPQ = g => /MLKEM/i.test(g);
+    const card = (x, name, lib) => at(el("div", {class: "abs", style: {width: "520px", padding: "26px 30px", border: "2px solid #3a3a3e", borderRadius: "10px"}}, root,
+      `<div style="font-size:52px;font-weight:800;letter-spacing:-.02em">${name}</div><div class="mono" style="font-size:24px;color:#9a9a9a;margin-top:6px">${lib} [measured]</div>`), x, 150);
+    const cL = card(150, h.client, h.client_lib), cR = card(1250, h.server, h.server_lib);
+    const lblL = at(el("div", {class: "abs mono", style: {fontSize: "20px", color: "#888"}}, root, "ClientHello · offers"), 150, 330);
+    const lblR = at(el("div", {class: "abs mono", style: {fontSize: "20px", color: "#888"}}, root, "accepts"), 1250, 330);
+    const chip = (g, x, y, side) => {
+      const pq = isPQ(g);
+      const e = at(el("div", {class: "abs chip", style: {fontSize: "24px", color: pq ? "#fff" : "#9a9a9a", background: pq ? "#1d1d20" : "transparent", borderColor: pq ? "#fff" : "#4a4a4e"}}, root,
+        g + (pq ? ' <span style="font-size:15px;letter-spacing:.1em;color:#0b0b0c;background:#fff;padding:2px 6px;border-radius:3px;margin-left:8px">PQ</span>' : "")), x, y);
+      return {g, e, pq, x, y, side};
+    };
+    const cli = h.client_groups.map((g, i) => chip(g, 150, 370 + i * 64, "c"));
+    const srv = h.server_groups.map((g, i) => chip(g, 1250, 370 + i * 64, "s"));
+    const neg = at(el("div", {class: "abs", style: {textAlign: "center", width: "620px"}}, root,
+      `<div class="mono" style="font-size:22px;color:#9a9a9a;letter-spacing:.12em">NEGOTIATED</div>` +
+      `<div class="mono" style="font-size:96px;font-weight:700;color:var(--red);margin:4px 0">${h.negotiated}</div>` +
+      `<div style="font-size:28px;color:#f2f2f2">classical key exchange: harvestable</div>`), 650, 470);
+    const miss = at(el("div", {class: "abs", style: {fontSize: "28px", color: "#9a9a9a", textAlign: "center", width: "620px"}}, root,
+      "No error. No warning. No log line."), 650, 720);
+    const ten = at(el("div", {class: "abs", style: {textAlign: "center", width: "620px"}}, root,
+      `<span style="font-size:110px;font-weight:800;letter-spacing:-.04em">${M.n_fallback}<span style="color:#666"> / ${M.connections.length}</span></span>` +
+      `<div style="font-size:28px">connections fall back silently [computed]</div>`), 650, 330);
+    const hs = at(el("div", {class: "abs mono", style: {fontSize: "22px", color: "#9a9a9a", textAlign: "center", width: "1200px", whiteSpace: "nowrap"}}, root,
+      `${M.handshakes.agreement} real ${M.handshakes.openssl.split(" ").slice(0, 2).join(" ")} handshakes agree with the model [measured]`), 360, 960);
+    return {cL, cR, lblL, lblR, cli, srv, neg, miss, ten, hs};
+  },
+  update(s, t, S) {
+    const c = S.cues;
+    show(s.cL, t, c.go - .2); show(s.lblL, t, c.go);
+    show(s.cR, t, c.kafka - .2); show(s.lblR, t, c.kafka);
+    s.cli.forEach((ch, i) => {
+      const p = show(ch.e, t, c.go + .25 + i * .1, .4, 16);
+      // PQ offers fly to the server and are refused
+      if (ch.pq) {
+        const k = s.cli.filter(x => x.pq).indexOf(ch);
+        const fly = eio(pr(t, c.none + k * .25, .8));
+        const drop = eo(pr(t, c.none + .8 + k * .25, .5));
+        ch.e.style.transform = `translate(${fly * 560}px, ${drop * 40}px)`;
+        ch.e.style.opacity = p * (1 - drop * .6) * (1 - pr(t, c.ok, .4));
+        ch.e.style.textDecoration = drop > .1 ? "line-through" : "none";
+        ch.e.style.borderColor = drop > .1 ? "#e4002b" : "#fff";
+      } else if (ch.g === M.hero.negotiated) {
+        const m = eio(pr(t, c.ok, .7));
+        ch.e.style.borderColor = m > .05 ? "#e4002b" : "#4a4a4e"; ch.e.style.color = m > .05 ? "#e4002b" : "#9a9a9a";
+      }
+    });
+    s.srv.forEach((ch, i) => { show(ch.e, t, c.kafka + .2 + i * .08, .4, 16); if (ch.g === M.hero.negotiated && t > c.ok) { ch.e.style.borderColor = "#e4002b"; ch.e.style.color = "#e4002b"; } });
+    const showNeg = t >= c.ok + .2 && t < c.ten - .2;
+    s.neg.style.opacity = showNeg ? eo(pr(t, c.x255 - .1, .5)) * (1 - pr(t, c.ten - .6, .4)) : 0;
+    s.neg.style.transform = `scale(${lerp(.9, 1, eo(pr(t, c.x255 - .1, .5)))})`;
+    s.miss.style.opacity = pr(t, c.silent, .4) * (1 - pr(t, c.ten - .6, .4));
+    const pt = eo(pr(t, c.ten - .2, .6)); s.ten.style.opacity = pt; s.ten.style.transform = `translateY(${(1 - pt) * 30}px)`;
+    show(s.hs, t, c.hs);
+  }
+};
+
+/* 5. Exposure: which data first ------------------------------------------------------------- */
+SCENES.exposure = {
+  build(root) {
+    const kick = at(el("div", {class: "abs kicker"}, root, `Q1 · exposure = x + y − z · z = ${M.z_year}`), 180, 120);
+    const h = at(el("div", {class: "abs h1"}, root, "Which data does a quantum computer read first?"), 180, 160);
+    const ZX = 1240, PX = 58;
+    const rows = M.assets.map((a, i) => {
+      const y = 270 + i * 70;
+      const lab = at(el("div", {class: "abs"}, root, `<b style="font-size:28px">${a.asset}</b><span style="font-size:20px;color:#8a8a8a;margin-left:14px">${a.description}</span>`), 180, y + 8);
+      const bar = at(el("div", {class: "abs", style: {height: "44px", background: a.at_risk ? "var(--red)" : "#d4d4d4"}}, root), ZX, y);
+      const val = at(el("div", {class: "abs mono", style: {fontSize: "24px", fontWeight: 700, color: a.at_risk ? "var(--red)" : "#8a8a8a"}}, root,
+        `${fmt(a.exposure)}y ${a.at_risk ? "AT RISK" : "safe"}`), 0, y + 8);
+      return {a, lab, bar, val, y};
+    });
+    const zero = at(el("div", {class: "abs", style: {width: "3px", height: "360px", background: "#111"}}, root), ZX - 1, 256);
+    const pii = M.assets[0];
+    const eq = at(el("div", {class: "abs", style: {display: "flex", gap: "18px", alignItems: "baseline", fontSize: "40px", fontWeight: 800}}, root), 180, 655);
+    const parts = [
+      `<span>x ${pii.x}</span><span class="tag">[assumed]</span>`,
+      `<span>+ y ${pii.y.toFixed(1)}</span><span class="tag">[computed]</span>`,
+      `<span>− z ${M.z.toFixed(0)}</span><span class="tag">[assumed]</span>`,
+      `<span style="color:var(--red)">= ${fmt(pii.exposure)} years</span>`
+    ].map(hh => el("span", {style: {display: "inline-flex", gap: "10px", alignItems: "baseline"}}, eq, hh));
+    const chain = at(el("div", {class: "abs", style: {display: "flex", gap: "12px", alignItems: "center"}}, root,
+      [pii.hop, ...pii.chain].map((x, i) => `${i ? '<span style="font-size:26px;color:#8a8a8a">→</span>' : ""}<span class="chip" style="font-size:21px;${i ? "" : "color:var(--red)"}">${x}</span>`).join("")), 180, 735);
+    const code = at(el("pre", {class: "abs mono", style: {fontSize: "19px", lineHeight: 1.5, background: "#f4f4f4", padding: "18px 22px", borderLeft: "5px solid var(--red)", color: "#111", whiteSpace: "pre"}}, root), 180, 810);
+    code.dataset.full = "// queries/critical_path.cypher\n" + M.cypher;
+    return {kick, h, rows, zero, ZX, PX, eq, parts, chain, code};
+  },
+  update(s, t, S) {
+    const c = S.cues;
+    show(s.kick, t, 0); show(s.h, t, .15); show(s.zero, t, c.q);
+    s.rows.forEach((r, i) => {
+      show(r.lab, t, c.q + .2 + i * .1);
+      const p = eo(pr(t, c.q + .4 + i * .12, .8));
+      const w = Math.abs(r.a.exposure) * s.PX * p;
+      r.bar.style.width = w + "px"; r.bar.style.left = (r.a.exposure >= 0 ? s.ZX : s.ZX - w) + "px";
+      const inside = r.a.exposure < 0 && Math.abs(r.a.exposure) * s.PX > 200;   // long safe bars carry their label inside
+      r.val.style.left = (r.a.exposure >= 0 ? s.ZX + w + 18 : inside ? s.ZX - w + 16 : s.ZX - w - 18 - 230) + "px";
+      r.val.style.textAlign = r.a.exposure >= 0 || inside ? "left" : "right"; r.val.style.width = r.a.exposure >= 0 || inside ? "auto" : "230px";
+      if (inside) r.val.style.color = "#555";
+      r.val.style.opacity = pr(t, c.q + 1 + i * .12, .4);
+      const focus = t >= c.pii && t < c.safe ? (i === 0 ? 1 : .22) : t >= c.safe ? (r.a.asset === "session-ids" || i === 0 ? 1 : .22) : 1;
+      r.lab.style.opacity = Math.min(parseFloat(r.lab.style.opacity), focus); r.bar.style.opacity = focus;
+      r.val.style.opacity = Math.min(parseFloat(r.val.style.opacity), focus);
+    });
+    const beats = [c.x, c.y, c.z, c.risk];
+    s.parts.forEach((p, i) => show(p, t, beats[i]));
+    show(s.chain, t, c.y + .5);
+    const k = pr(t, c.cypher - .2, 2.2); show(s.code, t, c.cypher - .3);
+    const full = s.code.dataset.full; s.code.textContent = full.slice(0, Math.floor(full.length * k));
+  }
+};
+
+/* 6. Counterfactual: apply, recompute, roll back -------------------------------------------- */
+SCENES.counterfactual = {
+  build(root) {
+    const q = M.q3, best = q.best;
+    const kick = at(el("div", {class: "abs kicker"}, root, "Q3 · best single upgrade"), 180, 120);
+    const h = at(el("div", {class: "abs h1"}, root, "What should you fix first?"), 180, 160);
+    const left = at(el("div", {class: "abs", style: {width: "620px", padding: "34px", border: "2px solid #ddd", borderRadius: "10px", height: "560px"}}, root,
+      `<div style="font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8a;font-weight:700">Count connections</div>` +
+      `<div class="mono" style="font-size:34px;margin-top:26px;font-weight:700">${q.degree_pick}</div>` +
+      `<div style="font-size:24px;color:#8a8a8a;margin-top:8px">unblocks the most connections</div>` +
+      `<div class="z" style="margin-top:110px"><div style="font-size:150px;font-weight:800;letter-spacing:-.05em;color:#c4c4c4;line-height:1">${q.degree_removed.toFixed(2)}</div>` +
+      `<div style="font-size:28px;color:#8a8a8a">years of exposure removed [computed]</div></div>`), 180, 290);
+    const right = at(el("div", {class: "abs", style: {width: "860px", padding: "34px", border: "3px solid #111", borderRadius: "10px", height: "560px"}}, root,
+      `<div style="font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700">Counterfactual · one Relate transaction</div>`), 880, 290);
+    const steps = ["BEGIN", `apply ${best.label} + prerequisites`, "recompute exposure (Cypher)", "ROLLBACK"].map((txt, i) =>
+      at(el("div", {class: "abs mono", style: {fontSize: "23px", padding: "6px 14px", borderRadius: "6px", whiteSpace: "nowrap"}}, right, txt), 34, 80 + i * 52));
+    const assets = ["customer-pii", "order-records"].map((name, i) => {
+      const a = M.assets.find(x => x.asset === name);
+      const y = 320 + i * 70;
+      const lab = at(el("div", {class: "abs", style: {fontSize: "24px", fontWeight: 700}}, right, name), 34, y + 8);
+      const ghost = at(el("div", {class: "abs", style: {height: "40px", border: "2px dashed #e4002b"}}, right), 230, y);
+      const bar = at(el("div", {class: "abs", style: {height: "40px", background: "var(--red)"}}, right), 230, y);
+      const v = at(el("div", {class: "abs mono", style: {fontSize: "23px", fontWeight: 700, whiteSpace: "nowrap"}}, right), 0, y + 6);
+      return {a, after: best.after[name], lab, ghost, bar, v};
+    });
+    const result = at(el("div", {class: "abs", style: {fontSize: "30px", fontWeight: 800}}, right,
+      `<span style="font-size:76px;letter-spacing:-.03em;color:var(--red)">−${best.removed.toFixed(2)}</span> years [computed, rolled back]`), 34, 450);
+    const store = at(el("div", {class: "abs", style: {fontSize: "28px", display: "flex", gap: "14px", alignItems: "center"}}, root,
+      `<span class="chip" style="font-size:24px">store/mosca.rl</span> byte-identical after every what-if <span class="tag">[tested: tests/test_store_untouched.py, CI]</span>`), 180, 905);
+    return {kick, h, left, right, steps, assets, result, store};
+  },
+  update(s, t, S) {
+    const c = S.cues;
+    show(s.kick, t, 0); show(s.h, t, .15);
+    show(s.left, t, c.degree);
+    const z = s.left.querySelector(".z"); show(z, t, c.zero - .1);
+    show(s.right, t, c.tx - .3);
+    const active = t >= c.rb ? 3 : t >= c.rec ? 2 : t >= c.tx + .6 ? 1 : t >= c.tx ? 0 : -1;
+    s.steps.forEach((e, i) => {
+      e.style.opacity = t >= c.tx ? (i <= active ? 1 : .3) : 0;
+      e.style.background = i === active ? (i === 3 ? "var(--red)" : "#111") : "transparent";
+      e.style.color = i === active ? "#fff" : "#111";
+    });
+    const PX = 70;
+    s.assets.forEach(a => {
+      show(a.lab, t, c.tx + .3); a.lab.style.opacity = t >= c.tx + .3 ? 1 : 0;
+      const shrink = eio(pr(t, c.rec, .9)), back = eio(pr(t, c.rb + .2, .7));
+      const val = lerp(a.a.exposure, lerp(a.a.exposure, a.after, shrink), 1 - back);
+      const vis = t >= c.tx + .3 ? 1 : 0;
+      a.bar.style.width = Math.max(0, val) * PX + "px"; a.bar.style.opacity = vis;
+      a.ghost.style.width = Math.max(0, a.a.exposure) * PX + "px"; a.ghost.style.opacity = vis * shrink;
+      a.v.style.left = 230 + Math.max(0, a.a.exposure) * PX + 16 + "px"; a.v.style.opacity = vis;
+      a.v.textContent = t >= c.rec + .9 ? `${fmt(a.a.exposure, 2)} → ${fmt(a.after, 2)}y` : `${fmt(a.a.exposure, 2)}y`;
+    });
+    show(s.result, t, c.best);
+    show(s.store, t, c.store);
+  }
+};
+
+/* 7. Agents: preflight + the experiment ----------------------------------------------------- */
+SCENES.agents = {
+  dark: true,
+  build(root) {
+    const E = M.experiment, hold = M.preflight.hold, go = M.preflight.go;
+    const term = at(el("div", {class: "abs", style: {width: "960px", height: "640px", background: "#141416", border: "2px solid #2c2c30", borderRadius: "12px", overflow: "hidden"}}, root,
+      `<div style="height:44px;background:#1d1d20;display:flex;gap:10px;align-items:center;padding:0 18px">` +
+      `<i style="width:14px;height:14px;border-radius:50%;background:#444"></i><i style="width:14px;height:14px;border-radius:50%;background:#444"></i><i style="width:14px;height:14px;border-radius:50%;background:#444"></i>` +
+      `<span class="mono" style="color:#777;font-size:17px;margin-left:16px">coding agent · Mosca MCP server</span></div>`), 120, 200);
+    const peer = hold.reason.split(" (")[0];
+    const lines = [
+      ["#9a9a9a", "you ›", "Make checkout post-quantum only."],
+      ["#777", "tool ›", `preflight(service="checkout", change="pq_strict")`],
+      ["#e4002b", "HOLD ", peer],
+      ["#777", "     ", "peer kafka on jsse-25 offers X25519, secp256r1, …"],
+      ["#777", "tool ›", `preflight(service="checkout", change="enable_hybrid")`],
+      ["#f2f2f2", "GO   ", go.reason.split(";")[1].trim()],
+    ].map(([col, p, txt], i) => at(el("div", {class: "abs mono", style: {fontSize: "24px", color: col, whiteSpace: "nowrap"}}, term,
+      `<span style="color:#666">${p}</span> <span class="tx"></span>`), 30, 80 + i * 56 + (i >= 2 ? 16 : 0) + (i >= 4 ? 30 : 0)));
+    const vb = at(el("div", {class: "abs mono", style: {fontSize: "80px", fontWeight: 800, color: "var(--red)", letterSpacing: ".06em"}}, term, hold.verdict), 30, 470);
+    const panel = at(el("div", {class: "abs", style: {width: "700px"}}, root,
+      `<div class="kicker">Experiment · ${E.seeds} seeded runs · 4 agents</div>`), 1130, 200);
+    const metric = (y, title, a, cval, max, note) => {
+      const box = at(el("div", {class: "abs", style: {width: "700px"}}, panel,
+        `<div style="font-size:26px;font-weight:700;margin-bottom:14px">${title}</div>` +
+        [["isolated", a, "#9a9a9a"], ["graph + transactions", cval, "#f2f2f2"]].map(([k, v, col]) =>
+          `<div style="display:flex;align-items:center;gap:14px;margin:8px 0"><span style="width:250px;font-size:21px;color:#9a9a9a">${k}</span>` +
+          `<span class="b" data-v="${v}" data-max="${max}" style="height:30px;background:${col};display:inline-block"></span><span class="mono" style="font-size:24px">${v}</span></div>`).join("") +
+        (note ? `<div class="note" style="font-size:20px;color:var(--red);margin-top:6px">${note}</div>` : "")), 0, y);
+      return box;
+    };
+    const m1 = metric(70, "false “done” reports per run", E.A.false_done.toFixed(1), E.C.false_done.toFixed(1), 2.5);
+    const m2 = metric(250, "connections broken at peak (p_strict 0.5)", E.A.broken_peak.toFixed(1), E.C.broken_peak.toFixed(1), 2.5);
+    const m3 = metric(430, "steps to zero exposure", E.A.steps.toFixed(1), E.C.steps.toFixed(1), 20, "slower: one agent works both halves of a coupled pair. Reported.");
+    return {term, lines, vb, panel, m1, m2, m3};
+  },
+  update(s, t, S) {
+    const c = S.cues;
+    show(s.term, t, c.ask - .2, .5, 20);
+    const starts = [c.prompt - .3, c.prompt + .9, c.hold, c.hold + .35, c.hold + .9, c.hold + 2.3];
+    s.lines.forEach((ln, i) => {
+      ln.style.opacity = t >= starts[i] ? 1 : 0;
+      const src = ln.__src || (ln.__src = [
+        "Make checkout post-quantum only.",
+        `preflight(service="checkout", change="pq_strict")`,
+        M.preflight.hold.reason.split(" (")[0],
+        "peer kafka on jsse-25 offers X25519, secp256r1, …",
+        `preflight(service="checkout", change="enable_hybrid")`,
+        M.preflight.go.reason.split(";")[1].trim()][i]);
+      const typing = i === 0 ? 28 : i === 1 || i === 4 ? 45 : 200;   // chars per second
+      ln.querySelector(".tx").textContent = src.slice(0, Math.max(0, Math.floor((t - starts[i]) * typing)));
+    });
+    const pv = eo(pr(t, c.hold, .35)); s.vb.style.opacity = pv * (1 - pr(t, c.runs - 2.4, .3)); s.vb.style.transform = `scale(${lerp(1.3, 1, pv)})`;
+    show(s.panel, t, c.runs - .2);
+    [[s.m1, c.A], [s.m2, c.A + .7], [s.m3, c.slow - .4]].forEach(([m, t0]) => {
+      show(m, t, t0 - .3);
+      m.querySelectorAll(".b").forEach((b, j) => {
+        const p = eo(pr(t, j ? Math.max(t0, c.C) : t0, .7));
+        b.style.width = Math.max(4, parseFloat(b.dataset.v) / parseFloat(b.dataset.max) * 380 * p) + "px";
+      });
+      const n = m.querySelector(".note"); if (n) n.style.opacity = pr(t, c.slow, .4);
+    });
+  }
+};
+
+/* 8. Close ---------------------------------------------------------------------------------- */
+SCENES.close = {
+  build(root) {
+    const X0 = 180, PX = 1560 / 6, yr = v => X0 + (v - M.base_year) * PX;
+    const svg = el("svg", {width: 1920, height: 1080, class: "abs", style: {left: 0, top: 0}}, root);
+    const g = el("g", {}, svg);
+    el("line", {x1: X0, x2: X0 + 1560, y1: 430, y2: 430, stroke: "#111", "stroke-width": 2}, g);
+    for (let v = M.base_year; v <= M.base_year + 6; v++) {
+      el("line", {x1: yr(v), x2: yr(v), y1: 430, y2: 442, stroke: "#111", "stroke-width": 2}, g);
+      el("text", {x: yr(v), y: 476, "text-anchor": "middle", "font-size": 24}, g).textContent = v;
+    }
+    const waves = M.waves.map((w, i) => {
+      const r = el("rect", {x: yr(w.start), y: 300 + i * 60, height: 46, width: 0, fill: "#111"}, svg);
+      const tx = el("text", {x: yr(w.start) + 14, y: 330 + i * 60, "font-size": 22, fill: "#fff", "font-weight": 700}, svg);
+      tx.textContent = `wave ${w.wave} · ${w.tasks.length} tasks`;
+      return {w, r, tx};
+    });
+    const nist = el("line", {x1: yr(M.nist.deprecated_after), x2: yr(M.nist.deprecated_after), y1: 250, y2: 430, stroke: "#e4002b", "stroke-width": 5}, svg);
+    const nt = el("text", {x: yr(M.nist.deprecated_after) + 14, y: 268, "font-size": 24, fill: "#e4002b", "font-weight": 700}, svg);
+    nt.textContent = `NIST IR 8547: deprecated after ${M.nist.deprecated_after} [measured]`;
+    const kick = at(el("div", {class: "abs kicker"}, root, `Q4 · all waves done by ${M.waves_finish} (assumed efforts)`), 180, 150);
+    const lines = ["One Relate file.", "No API keys.", "$ make demo"].map((s, i) =>
+      at(el("div", {class: "abs", style: {fontSize: "88px", fontWeight: 800, letterSpacing: "-.03em", fontFamily: i === 2 ? "var(--mono)" : "inherit", color: i === 2 ? "var(--red)" : "inherit"}}, root, s), 180, 560 + i * 110));
+    const red = at(el("div", {class: "abs", style: {background: "var(--red)", width: "1920px", height: "1080px"}}, root), 0, 0);
+    const word = at(el("div", {class: "abs", style: {fontSize: "300px", fontWeight: 800, letterSpacing: "-.06em", color: "#fff", lineHeight: 1}}, root, "Mosca"), 160, 300);
+    const tagl = at(el("div", {class: "abs", style: {fontSize: "44px", fontWeight: 700, color: "#fff"}}, root,
+      "Which data quantum computers will read first,<br>and the order to fix it."), 180, 640);
+    const end = at(el("div", {class: "abs mono", style: {fontSize: "22px", color: "rgba(255,255,255,.85)"}}, root,
+      `github.com/SoujanyaChatti/Mosca · Relate by Neo4j Hackathon · every number computed from store/mosca.rl (graph ${M.fingerprint})`), 180, 960);
+    return {waves, nist, nt, kick, lines, red, word, tagl, end, svg, yr};
+  },
+  update(s, t, S) {
+    const c = S.cues;
+    show(s.kick, t, c.waves);
+    s.waves.forEach((w, i) => {
+      const p = eio(pr(t, c.waves + .2 + i * .5, .8));
+      w.r.setAttribute("width", (s.yr(w.w.end) - s.yr(w.w.start)) * p); w.tx.style.opacity = pr(t, c.waves + .7 + i * .5, .3);
+    });
+    const pn = eo(pr(t, c.waves + 1.4, .6)); s.nist.setAttribute("y1", lerp(430, 250, pn)); s.nist.style.opacity = pn ? 1 : 0; s.nt.style.opacity = pr(t, c.waves + 1.8, .4);
+    [c.file, c.keys, c.demo].forEach((t0, i) => show(s.lines[i], t, t0, .45, 40));
+    const r = eio(pr(t, c.mosca - .25, .6));
+    s.red.style.transform = `translateY(${(1 - r) * 100}%)`;
+    const pw = eo(pr(t, c.mosca + .2, .7)); s.word.style.opacity = pw; s.word.style.transform = `translateY(${(1 - pw) * 50}px)`;
+    show(s.tagl, t, c.mosca + .7); show(s.end, t, c.mosca + 1.1);
+  }
+};
+
+/* Screen-recorded scenes (kind "web"): render.mjs records the real explorer page and lays it over
+   these frames, so the animation only holds a plain placeholder there. */
+SCENES.__web = {
+  dark: true,
+  build(root) { return at(el("div", {class: "abs tag"}, root, "screen recording: explorer/index.html"), 56, 1020); },
+  update() {}
+};
+
+/* ---------- engine ---------- */
+const order = TL.scenes.map(x => x.id);
+const def = S => SCENES[S.kind === "web" ? "__web" : S.id];
+const built = {};
+for (const S of TL.scenes) {
+  const root = el("div", {class: "scene" + (def(S).dark ? " dark" : "")}, stage);
+  stage.insertBefore(root, document.getElementById("chrome"));
+  seed = 7 + order.indexOf(S.id);
+  built[S.id] = {root, st: def(S).build(root)};
+}
+const brand = document.getElementById("brand"), foot = document.getElementById("foot"), wipe = document.getElementById("wipe");
+foot.textContent = `computed from store/mosca.rl · graph ${M.fingerprint}`;
+
+function seek(t) {
+  let cur = TL.scenes[0];
+  for (const S of TL.scenes) if (t >= S.start) cur = S;
+  for (const S of TL.scenes) {
+    const b = built[S.id], on = S === cur;
+    b.root.style.display = on ? "block" : "none";
+    if (on) def(S).update(b.st, t - S.start, S);
+  }
+  const dark = def(cur).dark;
+  brand.style.color = dark ? "#f2f2f2" : "#111";
+  const lastScene = cur === TL.scenes[TL.scenes.length - 1];
+  const chromeOff = lastScene && t - cur.start > cur.cues.mosca - .3;
+  const web = cur.kind === "web";
+  brand.style.opacity = chromeOff || web ? 0 : 1; foot.style.opacity = chromeOff || web || cur.id === "harvest" ? 0 : 1;
+  // red wipe across each scene boundary: in over .35 s, out over .35 s
+  let w = -100;
+  for (const [i, S] of TL.scenes.entries()) {
+    if (!i || (S.kind === "web" && TL.scenes[i - 1].kind === "web")) continue;   // the recording is continuous
+    const d = t - S.start;
+    if (d > -.35 && d < 0) w = lerp(-100, 0, eio((d + .35) / .35));
+    else if (d >= 0 && d < .35) w = lerp(0, 100, eio(d / .35));
+  }
+  wipe.style.transform = `translateX(${w}%)`;
+  // fade from / to black
+  stage.style.filter = `brightness(${Math.min(eo(cl(t / .6)), 1 - eo(cl((t - (TL.total - .5)) / .5)))})`;
+}
+window.seek = seek;
+window.DURATION = TL.total;
+
+/* ---------- preview (ignored by the renderer, which calls seek directly) ---------- */
+if (!window.__RENDER__) {
+  const fit = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${k})`; };
+  addEventListener("resize", fit); fit();
+  let t0 = performance.now(), off = 0, playing = true;
+  const hud = document.getElementById("hud");
+  const tick = now => { const t = playing ? off + (now - t0) / 1000 : off; seek(t % TL.total); hud.textContent = `${(t % TL.total).toFixed(2)}s / ${TL.total.toFixed(1)}s  space ←/→ 1–8`; requestAnimationFrame(tick); };
+  addEventListener("keydown", e => {
+    const now = performance.now(), cur = playing ? off + (now - t0) / 1000 : off;
+    if (e.key === " ") { playing = !playing; off = cur; t0 = now; }
+    if (e.key === "ArrowRight") { off = cur + 2; t0 = now; }
+    if (e.key === "ArrowLeft") { off = Math.max(0, cur - 2); t0 = now; }
+    if (/^[1-9]$/.test(e.key) && TL.scenes[+e.key - 1]) { off = TL.scenes[+e.key - 1].start; t0 = now; }
+  });
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

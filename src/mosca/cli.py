@@ -18,7 +18,10 @@ ZOpt = typer.Option(None, "--z", help="CRQC arrival year (z preset: 2030/2033/20
 
 
 def _open(store: Path) -> Broker:
-    return Broker.open(store)
+    # Read-only: a writer open rewrites the .rl file even when nothing is committed, and every
+    # CLI query (including Q3 and whatif, which roll back) only reads. Keeps the committed
+    # store byte-identical (tests/test_store_untouched.py, CI).
+    return Broker.open(store, read_only=True)
 
 
 def _print(obj) -> None:
@@ -101,6 +104,9 @@ def whatif(tasks: List[str], store: Path = StoreOpt, z: Optional[int] = ZOpt):
     """Exposure delta if these tasks (and their prerequisites) were done. Rolled back."""
     with _open(store) as b:
         r = tools.whatif(b, tasks, z or 2033)
+    if r.get("refused"):
+        typer.echo(f"refused: {r['reason']}")
+        raise typer.Exit(1)
     typer.echo(f"tasks (with prerequisites): {', '.join(r['tasks'])}")
     typer.echo(f"exposure removed: {r['exposure_removed']:.2f}y [computed, rolled back]")
     typer.echo(f"connections now PQ: {', '.join(r['connections_now_pq']) or 'none'} [computed]")
@@ -113,7 +119,10 @@ def whatif(tasks: List[str], store: Path = StoreOpt, z: Optional[int] = ZOpt):
 def query(cypher: str, store: Path = StoreOpt):
     """Read-only Cypher (keyword-guarded, always rolled back)."""
     with _open(store) as b:
-        _print(tools.cypher_read(b, cypher))
+        r = tools.cypher_read(b, cypher)
+    _print(r)
+    if r.get("refused"):
+        raise typer.Exit(1)
 
 
 @app.command()
@@ -133,6 +142,16 @@ def experiment(config: Path = typer.Option(Path("experiments/config.yaml")), out
     """Run the A/B/C agent experiment (seeded, deterministic) → results/ + figures."""
     from experiments.run import main as run_main
     run_main(config, out, seeds)
+
+
+@app.command()
+def explorer(store: Path = StoreOpt, out: Path = typer.Option(Path("explorer/index.html"))):
+    """Export the graph and Q1–Q4 into one self-contained, offline HTML page."""
+    from mosca.explorer import build
+    s = build(store, out)
+    typer.echo(f"wrote {out}: {len(s['services'])} services, {len(s['connections'])} connections, "
+               f"z presets {', '.join(map(str, s['meta']['z_presets']))} [computed from {store}]")
+    typer.echo(f"open it: open {out}   (macOS)  |  xdg-open {out}   (Linux)")
 
 
 @app.command("verify-handshake")
