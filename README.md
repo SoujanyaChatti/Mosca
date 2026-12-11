@@ -2,11 +2,11 @@
 
 # Mosca
 
-### Which of your data will quantum computers read first, and the order to fix it.
+### Your services look quantum-safe. 10 of 24 connections silently fall back, and nothing logs it.
 
-A context graph on **[Relate](https://relatedb.ai)** that finds the encrypted connections which only *look*
-post-quantum, computes how long each piece of data stays exposed, and ranks fixes by the exposure
-they actually remove.
+**A [Relate](https://relatedb.ai) context graph that finds the connections which only *look*
+post-quantum, tests every fix in a rolled-back transaction, and stops AI coding agents from breaking
+each other's crypto changes.**
 
 [![ci](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 ![Relate: single file](https://img.shields.io/badge/Relate-single--file%20store-e4002b)
@@ -14,7 +14,7 @@ they actually remove.
 ![No API keys](https://img.shields.io/badge/API%20keys-none-111)
 ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-111)
 
-[**▶ Watch the 2-minute demo**](https://youtu.be/g2YhnNUONI4) · [Run it in 3 commands](#run-it-locally) · [How it uses Relate](#how-it-uses-relate) · [Results](#does-the-graph-help-agents-the-experiment)
+### [▶ Try the live explorer](https://durgapritam.github.io/Mosca/) · [Watch the 2-minute demo](https://youtu.be/g2YhnNUONI4) · [Run it in 3 commands](#run-it-locally)
 
 [![Mosca demo video](https://img.youtube.com/vi/g2YhnNUONI4/maxresdefault.jpg)](https://youtu.be/g2YhnNUONI4)
 
@@ -22,15 +22,25 @@ they actually remove.
 
 ---
 
-## The problem in one paragraph
+## Why this needs a graph
 
-Traffic recorded today can be decrypted once a quantum computer exists ("harvest now, decrypt
-later"), and NIST IR 8547 deprecates quantum-vulnerable key exchange after 2030. Teams are upgrading
-TLS libraries service by service, but **post-quantum key exchange is a property of a *pair***: a
-TLS 1.3 connection only gets ML-KEM if the client *and* the server share a post-quantum group. If they
-don't, the handshake still succeeds on classical X25519, with no error and no log line. Every scanner
-looks at one repo at a time, so nobody sees it. **The risk lives between services, so it is a graph
-problem.**
+Encrypted traffic recorded today can be read once a quantum computer exists ("harvest now, decrypt
+later"), and NIST deprecates today's key exchange after 2030. So teams are upgrading TLS libraries,
+**one service at a time**. But quantum-safe key exchange only happens when **both ends** of a
+connection support it. When they don't, the connection quietly falls back to the old, breakable
+kind, with no error and no log line. A scanner that reads one repo can't see that; the risk lives
+**between** services.
+
+Mosca puts the services, their connections, their TLS stacks, the data each hop carries and the
+upgrade tasks into **one Relate graph**, and uses it three ways:
+
+- **To find what's exposed**, with Cypher path queries: which data stays readable longest, and why.
+- **To test fixes before anyone makes them**: apply an upgrade inside a Relate transaction,
+  recompute the whole graph, roll back. The committed store never changes.
+- **To coordinate AI coding agents**: before an agent changes crypto it asks the graph (GO / HOLD);
+  claims and "done" are atomic transactions, so agents can't break each other's work or report false
+  completions. In a seeded experiment, isolated agents filed 2 false "done" reports per run; agents
+  using the graph filed 0.
 
 ## What Mosca finds
 
@@ -62,7 +72,7 @@ server, no API keys, no network after install.
 ```bash
 git clone https://github.com/SoujanyaChatti/Mosca.git && cd Mosca
 make demo                  # creates .venv, installs pinned deps (first run only), prints Q1–Q4
-open explorer/index.html   # the interactive explorer, offline (Linux: xdg-open)
+open explorer/index.html   # the interactive explorer, offline (Linux: xdg-open), same as the live link above
 make test                  # 38 tests
 ```
 
@@ -105,7 +115,8 @@ Full output: [`results/demo_output.txt`](results/demo_output.txt).
 
 ## The explorer
 
-`explorer/index.html` is **one self-contained file**: no server, no network, no CDN. `make explorer`
+**Live: [durgapritam.github.io/Mosca](https://durgapritam.github.io/Mosca/)** (or open
+`explorer/index.html` locally). It is **one self-contained file**: no server, no network, no CDN. `make explorer`
 exports it from `store/mosca.rl` through the same broker and Cypher queries the CLI uses, and a test
 fails if the committed page drifts from the store.
 
@@ -373,6 +384,8 @@ authenticity (signatures) is inventoried separately and never mixed in. Details:
 - The experiment's agents are rule-based; the effect sizes are specific to this system.
 - The explorer is a snapshot of the committed store, not a live query interface (use `./mosca query`
   or `make serve` for ad-hoc Cypher).
+- Ingestion currently reads this system's layout (its compose files, `.env`, Envoy template, Dockerfiles
+  and proto files). Pointing Mosca at another compose-based system is the next step, not done yet.
 - Not yet done: a `cbom-to-graph` Relate extension, and a security-engineer review of the crypto model.
 
 ## Credits, licences and AI use

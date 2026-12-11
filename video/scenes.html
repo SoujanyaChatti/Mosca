@@ -95,9 +95,9 @@ SCENES.harvest = {
     const rec = at(el("div", {class: "abs mono", style: {fontSize: "24px", color: "#f2f2f2", display: "flex", gap: "14px", alignItems: "center", whiteSpace: "nowrap"}}, root,
       `<i style="width:18px;height:18px;border-radius:50%;background:var(--red);display:inline-block"></i><span>REC</span><span class="tc" style="color:#888"></span>`), 1420, 44);
     const l1 = at(el("div", {class: "abs", style: {fontSize: "60px", fontWeight: 700, letterSpacing: "-.02em"}}, root,
-      "Somebody is recording your encrypted traffic."), 180, 380);
+      "Your services look quantum-safe."), 180, 380);
     const l2 = at(el("div", {class: "abs", style: {fontSize: "60px", fontWeight: 700, letterSpacing: "-.02em", color: "#9a9a9a"}}, root,
-      "When a quantum computer arrives, they read it."), 180, 470);
+      `${M.n_fallback} of ${M.connections.length} connections silently fall back.`), 180, 470);
     const big1 = at(el("div", {class: "abs", style: {fontSize: "170px", fontWeight: 800, letterSpacing: "-.045em", lineHeight: 1}}, root, "Harvest now."), 170, 300);
     const big2 = at(el("div", {class: "abs", style: {fontSize: "170px", fontWeight: 800, letterSpacing: "-.045em", lineHeight: 1, color: "var(--red)"}}, root, "Decrypt later."), 170, 490);
     const sub = at(el("div", {class: "abs tag", style: {fontSize: "24px"}}, root,

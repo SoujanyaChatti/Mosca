@@ -27,6 +27,7 @@ def test_narration_matches_the_graph():
     text = {s["id"]: s["text"] for s in json.loads((ROOT / "video" / "narration.json").read_text())["scenes"]}
     pii = next(a for a in d["assets"] if a["asset"] == "customer-pii")
     session = next(a for a in d["assets"] if a["asset"] == "session-ids")
+    assert f"{d['n_fallback']} of {len(d['connections'])} connections silently fall back" in text["harvest"]
     assert f"{d['counts']['Service']} services and {d['counts']['Connection']} connections" in text["site_hero"]
     assert f"{d['n_fallback']} of {len(d['connections'])} connections" in text["site_handshake"]
     assert f"{d['handshakes']['agreement'].replace('/', ' of ')} real OpenSSL" in text["site_handshake"]

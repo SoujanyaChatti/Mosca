@@ -5,10 +5,10 @@
   {
    "id": "harvest",
    "min": 8.5,
-   "text": "Somebody is recording your encrypted traffic today. When a quantum computer arrives, they read it. Harvest now, decrypt later.",
-   "speak": "Somebody is recording your encrypted traffic, today. When a quantum computer arrives, they read it. [[slnc 250]] Harvest now. Decrypt later.",
+   "text": "Your services look quantum-safe. In this real system, 10 of 24 connections silently fall back, and anyone recording that traffic can read it later. Harvest now, decrypt later.",
+   "speak": "Your services look quantum-safe. [[slnc 100]] In this real system, ten of twenty-four connections silently fall back, and anyone recording that traffic can read it later. [[slnc 200]] Harvest now. Decrypt later.",
    "cues": {
-    "quantum": "When a quantum",
+    "quantum": "In this real",
     "harvest": "Harvest now",
     "decrypt": "Decrypt later"
    }
